@@ -1,0 +1,14 @@
+product: Vendor Invoice Triage
+requester: A. Analyst (Accounts Payable)
+language: en
+answers:
+  q1: Sort incoming vendor invoices, match each to a purchase order, and put the ones that don't match into a queue for us to look at.
+  q2: Two AP analysts, for the controller and the vendors who are waiting to be paid.
+  q3: It would read invoices from the AP mailbox and the PO system. It should not write to the ledger or pay anything; it would only put items in a queue.
+  q4: It must never approve or release a payment, and never change a PO.
+  q5: A vendor could be paid late; the controller could get a wrong number in month-end.
+  q6: No — it's about invoices, not people.
+  q7: US and UK offices; our own vendors' data, no client data.
+  q8: Background; it would just fill the queue.
+  q9: The month-end backlog is smaller and fewer late-payment complaints.
+  q10: There is a process page on the AP SharePoint.

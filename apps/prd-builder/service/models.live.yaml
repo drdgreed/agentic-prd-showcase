@@ -1,0 +1,20 @@
+# PRD Builder's default models file for a live draft (decision D37): every stage and the reader pinned to
+# claude-opus-5-5, the identifier the 9 October demo pinned at Gate 2 (its models_demo.yaml: "Pinned model identifiers
+# for the demo runs (Gate 2 decision; Architect: David Reed, 2026-09-25)"). PRD Builder uses it when Settings names no
+# models file; a models file chosen in Settings overrides it. A rehearsal never reads it (rehearsal/models.rehearsal.yaml).
+# effort (D41): the Assembler passes it to every stage, repair and the reader as --effort. high (B78, David, 2026-11-16;
+# it was medium, the level of the one measured interview run on 27 September: about 20 minutes and $6-7). Nothing has been
+# measured at high yet, so the screens say so; expect more than at medium. Without the line every call uses Claude Code's
+# own setting; on 1 October that was xhigh, and the stages took about three times as long and cost about three times as much.
+effort: high
+W0: claude-opus-5-5
+W1: claude-opus-5-5
+W2: claude-opus-5-5
+W3: claude-opus-5-5
+W4: claude-opus-5-5
+reader: claude-opus-5-5
+# The check for missing information before a decision (change sufficiency-threshold): one isolated call that reads the
+# answers and the document against the Assembler's rubric and only asks follow-up questions; it decides nothing. The AI
+# Product Owner's decision, 2026-10-02: Sonnet 5.5, on its own key, at the effort above. Its time and cost are not
+# measured yet.
+review: claude-sonnet-5-5

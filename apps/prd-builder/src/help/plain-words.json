@@ -1,0 +1,13 @@
+{
+  "_about": "The plain-language wording for words business owners trip on. Edit the text here; no code needs to change. Each term lists the words that get a tooltip. Draft wording, for David to review.",
+  "terms": {
+    "person": {
+      "words": ["person", "persons", "people"],
+      "text": "A real individual, such as an employee, a client's contact or a member of the public. A company or a computer system is not a person."
+    },
+    "tenant": {
+      "words": ["tenant", "tenants"],
+      "text": "A business or an individual that rents space in a building from its owner. Here it is one kind of person your idea could affect."
+    }
+  }
+}

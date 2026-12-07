@@ -1,0 +1,179 @@
+name: prd-builder-ci
+# PRD Builder's CI is PRD Studio's (.github/workflows/prd-studio-ci.yml) with PRD Builder's names, plus the parity job.
+# It runs when PRD Builder or the agents' code changes, as EX-03 (g)2 approves; a change to PRD Studio alone is held
+# to PRD Builder by the parity job the next time PRD Builder's checks run (review G-12).
+# PRD Builder, the desktop app over the Assembler and the Registrar (apps/prd-builder/).
+# Runs when the app changes, or when the agent code it wraps changes under it: on pull requests and on main, and by
+# hand (workflow_dispatch) on any branch. On Ubuntu and on Windows. (A push trigger on feat/prd-builder-* branches
+# ran every check twice once their pull request was open, so it was removed.)
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apps/prd-builder/**'
+      - 'skills/assembler/scripts/**'
+      - 'skills/assembler/tests/t6_screen_cases.json'  # the T6 cases the mock's screen is held to
+      - 'registrar/scripts/**'
+      - 'workflow/workflow.yaml'
+      - 'sets/Assembler/ASM_M/AGENTS.md'
+      - '.github/workflows/prd-builder-ci.yml'
+      - '.gitattributes'
+  push:
+    branches: [main]
+    paths:
+      - 'apps/prd-builder/**'
+      - 'skills/assembler/scripts/**'
+      - 'skills/assembler/tests/t6_screen_cases.json'  # the T6 cases the mock's screen is held to
+      - 'registrar/scripts/**'
+      - 'workflow/workflow.yaml'
+      - 'sets/Assembler/ASM_M/AGENTS.md'
+      - '.github/workflows/prd-builder-ci.yml'
+      - '.gitattributes'
+permissions:
+  contents: read
+jobs:
+  parity:
+    # PRD Builder does what PRD Studio does (B5): the guard maps PRD Studio's names to PRD Builder's and holds the strict
+    # files (sidecar, contract, main process, build) to PRD Studio's byte for byte, with the allowlist's reasons printed.
+    # On a PRD Builder branch, PRD Studio itself must not change (EX-03 (g)d).
+    runs-on: ubuntu-24.04
+    env: { PYTHONDONTWRITEBYTECODE: '1' }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install pyyaml
+      - name: PRD Builder against PRD Studio
+        run: python apps/prd-builder/scripts/parity_guard.py
+      - name: PRD Studio unchanged on a PRD Builder branch (EX-03 (g)d)
+        if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'feat/prd-builder')
+        env: { BASE: '${{ github.base_ref }}' }
+        run: python apps/prd-builder/scripts/parity_guard.py --quiet --unchanged-since "origin/$BASE"
+  sidecar:
+    # The Python helper: standard library plus PyYAML, and pypdf for text PDFs (D39), on the owner's Python (3.9) and
+    # CI's (3.12).
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python: ['3.9', '3.12']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: '${{ matrix.python }}' }
+      - run: pip install pyyaml pypdf==6.19.0
+      - name: Sidecar suite, rehearsal runs included (no model is called)
+        env: { PYTHONDONTWRITEBYTECODE: '1' }
+        run: python -m unittest discover -s apps/prd-builder/service/tests
+      - name: No bytecode written into the agents' code
+        run: |
+          if find skills registrar -name '__pycache__' -o -name '*.pyc' | grep -q .; then
+            echo 'the sidecar wrote bytecode into skills/ or registrar/'; exit 1; fi
+  app:
+    # The screens, the main process and the browser build, rendered by Playwright at four widths.
+    runs-on: ubuntu-24.04
+    defaults:
+      run: { working-directory: apps/prd-builder }
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/prd-builder/package-lock.json
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install pyyaml pypdf==6.19.0
+        working-directory: .
+      - name: Install exactly the locked packages (EX-03)
+        run: npm ci
+      - name: Every package present and its peers satisfied
+        run: npm ls --all
+      - name: No high or critical advisories, apart from one excepted until it lapses (EX-03 (f))
+        run: |
+          npm audit --json > "$RUNNER_TEMP/audit.json" || true
+          node scripts/audit.mjs "$RUNNER_TEMP/audit.json"
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Unit tests (one drives the real sidecar)
+        run: PRD_BUILDER_PYTHON="$(command -v python)" npm test
+      - run: npx playwright install --with-deps chromium
+      - name: Every screen at phone, tablet, desktop and projector width
+        run: npx playwright test --project=phone --project=tablet --project=desktop --project=projector
+      - name: Keep the renders when a check fails
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: prd-builder-renders
+          path: apps/prd-builder/test-results/
+          retention-days: 7
+  sidecar-windows:
+    # The sidecar suite on Windows: the platform layer (service/oscompat.py), the rehearsal .exe, and the real
+    # orchestrator, gates and reader test run end to end. A failure that comes from the agents' code is recorded in
+    # apps/prd-builder/TODO.md as an agent-side item (skills/ is not edited from PRD Builder, D5).
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run: { shell: bash }
+    env: { PYTHONUTF8: '1', PYTHONDONTWRITEBYTECODE: '1' }
+    steps:
+      - uses: actions/checkout@v7
+      - name: Text files checked out with LF (.gitattributes)
+        run: |
+          if git ls-files --eol | grep -E '^i/lf +w/crlf'; then echo 'a text file was checked out with CRLF'; exit 1; fi
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: python -m pip install pyyaml pypdf==6.19.0
+      - name: Sidecar suite, rehearsal runs included (no model is called)
+        # -v names each test as it runs; a hang dumps every thread's stack after 10 minutes (tests/support.py).
+        timeout-minutes: 15
+        env: { PRD_TEST_HANG_DUMP: '600' }
+        run: python -m unittest discover -v -s apps/prd-builder/service/tests
+      - name: No bytecode written into the agents' code
+        run: |
+          if find skills registrar -name '__pycache__' -o -name '*.pyc' | grep -q .; then
+            echo 'the sidecar wrote bytecode into skills/ or registrar/'; exit 1; fi
+  app-windows:
+    # The app on Windows: typecheck, build, the unit tests, the four-width renders, and the built desktop app clicked
+    # through against the real sidecar in rehearsal (the Electron binary is fetched here; Ubuntu's job skips it).
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run: { shell: bash, working-directory: apps/prd-builder }
+    env: { PYTHONUTF8: '1' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/prd-builder/package-lock.json
+      - uses: actions/setup-python@v6
+        id: py
+        with: { python-version: '3.12' }
+      - run: python -m pip install pyyaml pypdf==6.19.0
+        working-directory: .
+      - name: Install exactly the locked packages (EX-03)
+        run: npm ci
+      - name: The Electron binary (install scripts stay off)
+        run: node node_modules/electron/install.js
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Unit tests (one drives the real sidecar)
+        env: { PRD_BUILDER_PYTHON: '${{ steps.py.outputs.python-path }}' }
+        run: npm test
+      - run: npx playwright install chromium
+      - name: Every screen at phone, tablet, desktop and projector width
+        run: npx playwright test --project=phone --project=tablet --project=desktop --project=projector
+      - name: The built desktop app, against the real sidecar in rehearsal
+        env: { PRD_BUILDER_PYTHON: '${{ steps.py.outputs.python-path }}' }
+        run: npx playwright test --project=electron
+      - name: Keep the renders when a check fails
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: prd-builder-renders-windows
+          path: apps/prd-builder/test-results/
+          retention-days: 7

@@ -1,0 +1,39 @@
+# CODEOWNERS — who owns which area of the governed repository.
+#
+# Record, not yet a control (EX-02 control 2): with one maintainer, code-owner
+# review is not switched on in the `main` ruleset. Every area names the one
+# account that can review today; the role that owns it by design is in the
+# comment above each line. On the move to a firm-provisioned organization,
+# replace the account with the owning role's team (PUSH.md, "When it moves").
+# @drdgreed is the maintainer's GitHub login (confirmed 2026-09-25).
+
+# Default — AI Product Owner
+*                         @drdgreed
+
+# Agentic PRD Standard and its records — AI Governance Board ratifies
+/standards/               @drdgreed
+
+# Agentic Delivery Workflow and workflow.yaml — AI Delivery (two AIGB reviewers per change, HS §11 / WF §11)
+/workflow/                @drdgreed
+
+# Vocabulary register — one owner per term; register maintained by the AI Product Owner
+/concordance/             @drdgreed
+
+# Assembly Kit and the nine gates — Product engineering
+/kit/                     @drdgreed
+
+# Product document sets — each product's AI Product Owner
+/sets/PCE/                @drdgreed
+/sets/Assembler/          @drdgreed
+/sets/Registrar/          @drdgreed
+
+# Assembler software and design record — AI Delivery
+/skills/                  @drdgreed
+/design/                  @drdgreed
+
+# Registrar service — Registrar owner; its store is written only by the Registrar identity (EX-02 control 3)
+/registrar/               @drdgreed
+/registry/                @drdgreed
+
+# CI definition and this file — Harness Engineer
+/.github/                 @drdgreed

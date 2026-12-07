@@ -1,0 +1,156 @@
+# Sufficiency rubric — what the AI review checks the intake material against (change sufficiency-threshold).
+# Approved as drafted by David Reed, AI Product Owner, on 2026-10-02 (change sufficiency-threshold). Any change to it is
+# a new version, with its own approval.
+#
+# The review (scripts/sufficiency.py review) reads the ten answers and/or the ingested document and raises follow-up
+# questions only: where a criterion below is missing or vague. It never decides pass or hold — the deterministic rules
+# in scripts/sufficiency.py check do that — and it never judges the idea.
+#
+# One entry per interview question (q1..q10), each with 2 to 4 criteria. Each criterion names the Standard section(s)
+# whose requirement it is derived from (Agentic PRD Standard v3.10.1, §4 hub and §5 spokes; v3.10.1 is the editorial
+# repair of v3.10, with no normative change), and is written so that it can be met by a requester's answer or by a
+# document. A change to any criterion, or to the prompt that carries them, raises `version` (Standard S2.4, S6.2: a
+# judge's rubric is governed configuration).
+# Version 2, approved by David Reed, AI Product Owner, 2026-11-12: four criteria added (q2.d, q3.d, q4.d, q9.d), each tied to a
+# question of the fresh reader's test (R-07) that nothing at intake asked for: 10, 9, 4 and 5. They add follow-up questions only;
+# the deterministic check (sufficiency.py check) is unchanged.
+# Version 3, approved by David Reed, AI Product Owner, 2026-11-17 (EX-03 Amendment 5): one criterion added (q5.d), tied to reader
+# question 3, who is accountable when a wrong output reaches a client, which nothing at intake asked for. Follow-up only, as in version 2.
+version: 3
+standard: Agentic PRD Standard v3.10.1
+questions:
+  q1:
+    asks: What is the task you want an agent to do?
+    criteria:
+      - id: q1.a
+        text: Says what the agent would do as concrete actions on named things (read, compare, draft, route), not only a goal such as "make it faster".
+        sections: [H3, H10]
+      - id: q1.b
+        text: Says what the agent hands over at the end — the output a person receives, or what must be true afterwards.
+        sections: [H10]
+      - id: q1.c
+        text: Says how the work is done today, step by step, or which of today's steps the agent would take over.
+        sections: [H2]
+      - id: q1.d
+        text: Names the problem the task causes today (time, errors, delay, cost), without a number that cannot be sourced.
+        sections: [H2, H3]
+  q2:
+    asks: Who does this today, and for whom?
+    criteria:
+      - id: q2.a
+        text: Names the role or team that does the work today.
+        sections: [H2, H5]
+      - id: q2.b
+        text: Names who the work is for — the colleague, client, tenant or counterparty who receives the result.
+        sections: [H5]
+      - id: q2.c
+        text: Says who would use, check or sign off the agent's output once it exists.
+        sections: [H5, H8]
+      - id: q2.d
+        text: Names who would approve a change to what the agent is told, which model it uses, or its limits, and who could undo that change, or says plainly that no one is named yet.
+        sections: [S6.2, S6.3, S5.4]
+  q3:
+    asks: Which systems, documents, or data would it need to read? Would it need to write to any of them, or send anything to anyone?
+    criteria:
+      - id: q3.a
+        text: Names each system, document set or data source the agent would read.
+        sections: [S1.4, S3.2]
+      - id: q3.b
+        text: Says, for each system, whether the agent would write to it or start an action in it — or says plainly that it writes nothing.
+        sections: [H9, S3.2]
+      - id: q3.c
+        text: Says whether the agent would send anything outside the platform (an email, a notice, a message) and to whom — or says plainly that it sends nothing.
+        sections: [H9, S3.2]
+      - id: q3.d
+        text: Says what should happen when two of the sources disagree, and how fresh each source must be (how often it is updated, and how old is too old), or says plainly that neither is known yet.
+        sections: [S1.7, S1.5]
+  q4:
+    asks: What would be unacceptable — something it must never do, even if asked?
+    criteria:
+      - id: q4.a
+        text: Names at least one specific action the agent must never take (approve a payment, contact a client, change a record), not a quality such as "be accurate" or "be fast".
+        sections: [H4, H9]
+      - id: q4.b
+        text: Says what makes that action unacceptable — the law, contract, policy or professional rule it would break, or the harm it would cause.
+        sections: [H4, H12]
+      - id: q4.c
+        text: Says whether the action is never allowed, or allowed only when a named person approves it each time.
+        sections: [H8, H9]
+      - id: q4.d
+        text: Says what would make someone stop the agent (an error, a complaint, a limit passed) and who has the authority to stop it, or says plainly that neither is decided yet.
+        sections: [S5.2, S5.3, S2.8, S5.4]
+  q5:
+    asks: Who is affected if it gets something wrong?
+    criteria:
+      - id: q5.a
+        text: Names who is affected by a wrong output — a colleague, a client, a tenant, a counterparty, someone applying for something.
+        sections: [H5, H6]
+      - id: q5.b
+        text: Says what a wrong output would cost them (money, time, a decision about them, their data reaching someone else).
+        sections: [H6, S3.4]
+      - id: q5.c
+        text: Says whether a person sees the output before it reaches the people affected.
+        sections: [H6, H8]
+      - id: q5.d
+        text: Names the person or role accountable when a wrong output reaches a client or someone else, who answers for it, or says plainly that no one is named yet.
+        sections: [H8, S3.1]
+  q6:
+    asks: Does it involve deciding or influencing anything about a person — hiring, housing, credit, insurance, benefits, health, legal status?
+    criteria:
+      - id: q6.a
+        text: Answers plainly yes or no — does the agent decide, or influence a decision, about a person.
+        sections: [H0, S4.2]
+      - id: q6.b
+        text: If yes, names the kind of decision (hiring, housing, credit, insurance, benefits, health, legal status) and who it is about.
+        sections: [S4.1, S4.2]
+      - id: q6.c
+        text: Says whether the agent would handle information about identifiable people, even where it decides nothing about them.
+        sections: [S4.4, S4.5]
+  q7:
+    asks: Where in the world would it run, and whose data is involved?
+    criteria:
+      - id: q7.a
+        text: Names the countries or regions where the agent would run or where its output would be used.
+        sections: [S4.2]
+      - id: q7.b
+        text: Names the kinds of data and whose they are — the firm's own, one client's, several clients', or individuals'.
+        sections: [S3.3, S4.5, H9]
+      - id: q7.c
+        text: Says where the data must stay, or that no residency rule or client contract term is known.
+        sections: [S4.2, S4.5, H12]
+  q8:
+    asks: Would it talk to people directly, or work in the background?
+    criteria:
+      - id: q8.a
+        text: Says whether the agent talks to people directly or works in the background.
+        sections: [H6, S4.5]
+      - id: q8.b
+        text: If it talks to people, says who (colleagues, clients, the public) and through what (chat, email, a portal).
+        sections: [H6, S4.5]
+      - id: q8.c
+        text: Says what starts the agent — a person's request, a schedule, or an item arriving.
+        sections: [H6, S5.2]
+  q9:
+    asks: How would you know it was working — what would be different a quarter later?
+    criteria:
+      - id: q9.a
+        text: Names at least one change a person could observe a quarter later (time taken, errors, backlog, complaints), not only "it works".
+        sections: [H3, H11]
+      - id: q9.b
+        text: Says how that change would be measured, or who would notice it.
+        sections: [H3, H11]
+      - id: q9.c
+        text: Gives today's figure or a target where one is known, or says that none is known yet.
+        sections: [H2, H11]
+      - id: q9.d
+        text: Says what one unit of the work costs today, or a budget for each unit or each month, or says plainly that none is known yet.
+        sections: [S5.5, S2.6]
+  q10:
+    asks: Is there anything written already — a document, a spreadsheet, a process page — I should read?
+    criteria:
+      - id: q10.a
+        text: Says plainly whether anything is written already.
+        sections: [W0 inputs]
+      - id: q10.b
+        text: If something is written, names it and where it is kept, so that it can be read.
+        sections: [W0 inputs, references]

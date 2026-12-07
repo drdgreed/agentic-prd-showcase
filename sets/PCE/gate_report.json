@@ -1,0 +1,70 @@
+{
+  "set": "/mnt/user-data/outputs/PCE_Agentic_PRD_Set",
+  "result": "PASS",
+  "blocking_failures": [],
+  "gates": [
+    {
+      "name": "provenance",
+      "blocking": true,
+      "pass": true,
+      "checked": 535,
+      "findings": []
+    },
+    {
+      "name": "id_audit",
+      "blocking": true,
+      "pass": true,
+      "checked": 126,
+      "findings": []
+    },
+    {
+      "name": "number_audit",
+      "blocking": false,
+      "pass": true,
+      "checked": 53,
+      "findings": []
+    },
+    {
+      "name": "link_audit",
+      "blocking": true,
+      "pass": true,
+      "checked": 47,
+      "findings": []
+    },
+    {
+      "name": "claims_audit",
+      "blocking": true,
+      "pass": true,
+      "checked": 24,
+      "findings": []
+    },
+    {
+      "name": "boundary_audit",
+      "blocking": true,
+      "pass": true,
+      "checked": 6,
+      "findings": []
+    },
+    {
+      "name": "invariant_audit",
+      "blocking": true,
+      "pass": true,
+      "checked": 2,
+      "findings": []
+    },
+    {
+      "name": "restatement",
+      "blocking": false,
+      "pass": true,
+      "checked": 175,
+      "findings": []
+    },
+    {
+      "name": "sections",
+      "blocking": true,
+      "pass": true,
+      "checked": 68,
+      "findings": []
+    }
+  ]
+}

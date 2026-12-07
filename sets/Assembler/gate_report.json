@@ -1,0 +1,70 @@
+{
+  "set": "/mnt/user-data/outputs/Assembler_Agent_Design/Assembler_PRD_Set",
+  "result": "PASS",
+  "blocking_failures": [],
+  "gates": [
+    {
+      "name": "provenance",
+      "blocking": true,
+      "pass": true,
+      "checked": 390,
+      "findings": []
+    },
+    {
+      "name": "id_audit",
+      "blocking": true,
+      "pass": true,
+      "checked": 51,
+      "findings": []
+    },
+    {
+      "name": "number_audit",
+      "blocking": false,
+      "pass": true,
+      "checked": 14,
+      "findings": []
+    },
+    {
+      "name": "link_audit",
+      "blocking": true,
+      "pass": true,
+      "checked": 33,
+      "findings": []
+    },
+    {
+      "name": "claims_audit",
+      "blocking": true,
+      "pass": true,
+      "checked": 27,
+      "findings": []
+    },
+    {
+      "name": "boundary_audit",
+      "blocking": true,
+      "pass": true,
+      "checked": 6,
+      "findings": []
+    },
+    {
+      "name": "invariant_audit",
+      "blocking": true,
+      "pass": true,
+      "checked": 3,
+      "findings": []
+    },
+    {
+      "name": "restatement",
+      "blocking": false,
+      "pass": true,
+      "checked": 98,
+      "findings": []
+    },
+    {
+      "name": "sections",
+      "blocking": true,
+      "pass": true,
+      "checked": 68,
+      "findings": []
+    }
+  ]
+}

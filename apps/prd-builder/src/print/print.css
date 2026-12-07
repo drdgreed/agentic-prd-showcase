@@ -1,0 +1,11 @@
+/* Print layout: one column, 11pt body, tables never clipped, rows not split. */
+html, body { background: #ffffff; }
+body { font-size: 11pt; line-height: 1.45; }
+.print-page { max-width: none; padding: 0; }
+.print-page .overflow-x-auto { overflow: visible; }
+.print-page .prose-measure { max-width: none; }
+.print-page table { font-size: 9pt; }
+.print-page tr, .print-page pre, .print-page blockquote { break-inside: avoid; }
+.print-page h1, .print-page h2, .print-page h3 { break-after: avoid; }
+/* A set: each file starts a new page. */
+.print-page .set-file { break-before: page; }

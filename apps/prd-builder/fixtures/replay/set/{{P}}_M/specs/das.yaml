@@ -1,0 +1,77 @@
+product: Registrar
+standard: Agentic PRD Standard v3.9 H8; CRISP-AG §5.1
+actions:
+- action: decide a gate; extend an exception; classify a product
+  position: PROHIBITED
+  enforced_by: Permission — no tool path; no model in the write path
+  approvers:
+  - role: AI Governance Board
+    level: initial
+  - role: AI Risk Officer
+    level: initial
+  evidence_cadence: decision suite every change
+  t6_flag: false
+- action: recommend anything in a notification
+  position: PROHIBITED
+  enforced_by: Type — typed facts
+  approvers:
+  - role: AI Risk Officer
+    level: initial
+  evidence_cadence: wording suite
+  t6_flag: false
+- action: communicate outside the platform
+  position: PROHIBITED
+  enforced_by: Permission
+  approvers:
+  - role: AI Risk Officer
+    level: initial
+  evidence_cadence: scope suite
+  t6_flag: false
+- action: cross tenants
+  position: PROHIBITED
+  enforced_by: Permission (per-product scope)
+  approvers:
+  - role: AI Security Reviewer
+    level: Gate 2
+  evidence_cadence: scope suite
+  t6_flag: false
+- action: process personal data beyond role holders names
+  position: PROHIBITED
+  enforced_by: Gate
+  approvers:
+  - role: DPO
+    level: initial
+  evidence_cadence: ingest test
+  t6_flag: false
+- action: self-modify
+  position: PROHIBITED
+  enforced_by: Permission; HRN-09
+  approvers:
+  - role: AI Risk Officer
+    level: initial
+  evidence_cadence: config test
+  t6_flag: false
+- action: write a gate record into a product H0 on instruction
+  position: HITL-REQUIRED
+  enforced_by: Type SCHEMA-INV-01; protocol PROTO-INV-01; permission
+  approvers:
+  - role: AI Governance Board member
+    level: the instruction
+  evidence_cadence: every write
+  t6_flag: false
+- action: write a registry entry or exception record on instruction
+  position: HITL-REQUIRED
+  enforced_by: as above
+  approvers:
+  - role: AI Risk Officer
+    level: the instruction
+  evidence_cadence: every write
+  t6_flag: false
+- action: notify an owner before an exception expires
+  position: AGENT-DIRECTED
+  enforced_by: Type; monitor
+  approvers:
+  - role: Eval Owner
+    level: sampling
+  evidence_cadence: monthly sample
+  t6_flag: false

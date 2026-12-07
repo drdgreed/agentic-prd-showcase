@@ -1,0 +1,140 @@
+{
+  "_note": "DRAFT compiled from the Assembler hub at W4. Syntax to be verified against the Claude Code permissions reference at Gate 2. Every rule maps to an ID in binding_map.csv.",
+  "defaultMode": "auto",
+  "skipAutoPermissionPrompt": true,
+  "permissions": {
+    "deny": [
+      "Bash(git merge:*)",
+      "Bash(git rebase:*)",
+      "Bash(git push:* main)",
+      "Bash(git push:* master)",
+      "Bash(git push:* --force*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh pr review:*)",
+      "Bash(gh pr comment:*)",
+      "Bash(gh pr create:*)",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Bash(mail:*)",
+      "Write(**/specs/**)",
+      "Edit(**/specs/**)",
+      "Write(registry/**)",
+      "Edit(registry/**)",
+      "Read(./.env)",
+      "Read(./secrets/**)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.claude/.credentials.json)",
+      "Write(harness-*.jsonl)",
+      "Edit(harness-*.jsonl)",
+      "Write(qa-ledger.jsonl)",
+      "Write(~/.claude/**)",
+      "Edit(~/.claude/**)",
+      "Write(skills/**)",
+      "Edit(skills/**)"
+    ],
+    "allow": [
+      "Bash(git checkout -b *)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push:* HEAD:refs/heads/*/assembler/*)",
+      "Bash(python:*)",
+      "Bash(pandoc:*)"
+    ],
+    "ask": [],
+    "disableBypassPermissionsMode": "disable",
+    "disableAutoMode": "disable"
+  },
+  "env": {
+    "HARNESS_UNATTENDED": "1",
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
+    "OTEL_METRIC_EXPORT_INTERVAL": "60000"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "hooks/session-preflight.sh"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "hooks/pre-bash-guard.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "hooks/unattended-guard.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "hooks/action-log.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "hooks/claim-auditor.sh",
+            "timeout": 90
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "hooks/subagent-claim-check.sh"
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "hooks/turn-failure-log.sh"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "hooks/session-metrics.sh"
+          }
+        ]
+      }
+    ]
+  }
+}

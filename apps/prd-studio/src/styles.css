@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+/* PRD Studio design tokens — design/PRD_Studio/PRD_Studio_Design_Record_v0.1.md §5.
+   Tailwind's default palette, shadows and breakpoints are cleared so only the
+   palette and the design's own steps exist. */
+@theme {
+  --color-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --breakpoint-*: initial;
+
+  --breakpoint-sm: 30rem;    /* 480  large phones */
+  --breakpoint-md: 48rem;    /* 768  full route line */
+  --breakpoint-lg: 67.5rem;  /* 1080 side column */
+  --breakpoint-xl: 85rem;    /* 1360 */
+  --breakpoint-2xl: 105rem;  /* 1680 projectors */
+
+  --font-brand: Arial, sans-serif;
+  --default-font-family: var(--font-brand);
+
+  --color-ink: #2A2C2C;            /* Charcoal — body text */
+  --color-ink-quiet: #545859;      /* Grey — captions, H3 */
+  --color-anchor: #1D1740;         /* Indigo — headings, route, rails */
+  --color-action: #E4002B;         /* Red — one primary action per screen */
+  --color-action-strong: #8E1000;  /* Dark Red — the primary action pressed or hovered */
+  --color-link: #0093AD;           /* Blue — underlines, focus, selection; never text */
+  --color-success: #007C58;        /* Green */
+  --color-attention: #F1B434;      /* Yellow — fills and icons only */
+  --color-alert: #8E1000;          /* Dark Red — error text, fail */
+  --color-white: #FFFFFF;
+  --color-surface-quiet: #EAEBEB;       /* Grey 12%: never alone on white; a block on it carries a rule-strong rail */
+  --color-surface-quiet-strong: #D4D5D6; /* Grey 25%: the recording notice, with a rule-strong rail (D57) */
+  --color-surface-info: #E0F2F5;        /* Blue 12% */
+  --color-surface-info-strong: #BFE4EB; /* Blue 25% */
+  --color-surface-success: #E0EFEB;     /* Green 12% */
+  --color-surface-attention: #FCECCC;   /* Yellow 25% */
+  --color-surface-alert: #F1E2E0;       /* Dark Red 12% */
+  --color-rule: #D4D5D6;           /* Grey 25% — dividers */
+  --color-rule-strong: #7F8283;    /* Grey 75% — control edges */
+  --color-scrim: rgb(42 44 44 / 0.5);
+
+  --radius-control: 2px;
+  --radius-menu: 6px;
+
+  /* Type scale (design record §5): sizes / line heights. Fluid ones use clamp. */
+  --text-caption: 0.875rem;  --text-caption--line-height: 1.25rem;
+  --text-ui: 1rem;           --text-ui--line-height: 1.5rem;
+  --text-h3: 1.3125rem;      --text-h3--line-height: 1.75rem;
+  --text-h2: 1.5rem;         --text-h2--line-height: 2rem;
+  --text-h1: clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem);       --text-h1--line-height: 1.15;
+  --text-question: clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem); --text-question--line-height: 1.25;
+  --text-display: clamp(2.25rem, 1.5rem + 2.4vw, 3rem);     --text-display--line-height: 1.1;
+
+  --ease-route: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Body size follows the Sharing / Working switch (D18): 18px sharing, 16px working. */
+:root { --body-size: 1.125rem; --body-line: 1.75rem; }
+:root[data-density="working"] { --body-size: 1rem; --body-line: 1.5rem; }
+
+@layer base {
+  html { color-scheme: light; background: var(--color-white); }
+  body {
+    margin: 0;
+    font-family: var(--font-brand);
+    color: var(--color-ink);
+    background: var(--color-white);
+    font-size: var(--body-size);
+    line-height: var(--body-line);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+  ::selection { background: var(--color-surface-info-strong); color: var(--color-ink); }
+  button, input, textarea, select { font: inherit; color: inherit; }
+}
+
+@utility prose-measure { max-width: 66ch; }
+@utility numerals { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* The route draws itself once as a session opens (design record §9). */
+@keyframes route-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes route-stop { from { opacity: 0; } to { opacity: 1; } }
+
+/* A table that cannot fit (most often on a phone) scrolls sideways and shows its scroll bar all the time, not an
+   overlay bar that appears only while scrolling (D57): a 10px Grey bar (ink-quiet, 4.90:1 on its track) on a Grey 25%
+   track. */
+.table-scroll::-webkit-scrollbar { height: 10px; }
+.table-scroll::-webkit-scrollbar-track { background: var(--color-rule); }
+.table-scroll::-webkit-scrollbar-thumb { background: var(--color-ink-quiet); }

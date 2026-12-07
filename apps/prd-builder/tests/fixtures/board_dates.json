@@ -1,0 +1,105 @@
+{
+  "_": "B84: the one table of what the operator may type as the day the Board member approved, read by the sidecar's service/tests/test_board_date.py and by tests/board-date.test.ts, so the form, the mock and the sidecar read a typed day the same way. 'read' cases are readBoardDay / read_board_day (typed -> the day as YYYY-MM-DD, or the problem); 'check' cases are boardCheck / board_status with a reference. today and started_on are the days the cases are read on.",
+  "today": "2026-11-22",
+  "started_on": "2026-11-20",
+  "read": [
+    { "name": "the plain day", "typed": "2026-11-22", "day": "2026-11-22" },
+    { "name": "spaces around it", "typed": "  2026-11-22  ", "day": "2026-11-22" },
+    { "name": "non-breaking spaces around it", "typed": " 2026-11-22 ", "day": "2026-11-22" },
+    { "name": "a full stop after it, as copied from the hint", "typed": "2026-11-22.", "day": "2026-11-22" },
+    { "name": "a comma after it", "typed": "2026-11-22,", "day": "2026-11-22" },
+    { "name": "a semicolon after it", "typed": "2026-11-22;", "day": "2026-11-22" },
+    { "name": "a colon after it", "typed": "2026-11-22:", "day": "2026-11-22" },
+    { "name": "a full stop and a space after it", "typed": "2026-11-22. ", "day": "2026-11-22" },
+    { "name": "an en dash", "typed": "2026–11–22", "day": "2026-11-22" },
+    { "name": "an em dash", "typed": "2026—11—22", "day": "2026-11-22" },
+    { "name": "a typographic hyphen (U+2010)", "typed": "2026‐11‐22", "day": "2026-11-22" },
+    { "name": "a non-breaking hyphen (U+2011)", "typed": "2026‑11‑22", "day": "2026-11-22" },
+    { "name": "a figure dash (U+2012)", "typed": "2026‒11‒22", "day": "2026-11-22" },
+    { "name": "a horizontal bar (U+2015)", "typed": "2026―11―22", "day": "2026-11-22" },
+    { "name": "a minus sign (U+2212)", "typed": "2026−11−22", "day": "2026-11-22" },
+    { "name": "a small hyphen-minus (U+FE63)", "typed": "2026﹣11﹣22", "day": "2026-11-22" },
+    { "name": "a small em dash (U+FE58)", "typed": "2026﹘11﹘22", "day": "2026-11-22" },
+    { "name": "a full-width hyphen-minus (U+FF0D)", "typed": "2026－11－22", "day": "2026-11-22" },
+    { "name": "slashes, year first", "typed": "2026/11/22", "day": "2026-11-22" },
+    { "name": "dots, year first", "typed": "2026.11.22", "day": "2026-11-22" },
+    { "name": "slashes and a full stop after", "typed": "2026/11/22.", "day": "2026-11-22" },
+    { "name": "a leap day", "typed": "2024-02-29", "day": "2024-02-29" },
+    {
+      "name": "day first with hyphens: the year goes first",
+      "typed": "22-11-2026",
+      "problem": "I read “22-11-2026” as the date. Dates are written year first: write it as YYYY-MM-DD, for example 2026-11-22, so the approval is not confirmed."
+    },
+    {
+      "name": "month first with slashes: the year goes first",
+      "typed": "11/22/2026",
+      "problem": "I read “11/22/2026” as the date. Dates are written year first: write it as YYYY-MM-DD, for example 2026-11-22, so the approval is not confirmed."
+    },
+    {
+      "name": "day first with dots and a full stop: shown as typed",
+      "typed": "22.11.2026.",
+      "problem": "I read “22.11.2026.” as the date. Dates are written year first: write it as YYYY-MM-DD, for example 2026-11-22, so the approval is not confirmed."
+    },
+    {
+      "name": "two full stops: only one is dropped",
+      "typed": "2026-11-22..",
+      "problem": "I read “2026-11-22..” as the date, which is not a real date. Write it as YYYY-MM-DD, for example 2026-11-22, so the approval is not confirmed."
+    },
+    {
+      "name": "a month that does not exist",
+      "typed": "2026-13-01",
+      "problem": "I read “2026-13-01” as the date, which is not a real date. Write it as YYYY-MM-DD, for example 2026-11-22, so the approval is not confirmed."
+    },
+    {
+      "name": "a day that does not exist",
+      "typed": "2026-02-30",
+      "problem": "I read “2026-02-30” as the date, which is not a real date. Write it as YYYY-MM-DD, for example 2026-11-22, so the approval is not confirmed."
+    },
+    {
+      "name": "a leap day in a year that has none",
+      "typed": "2026-02-29",
+      "problem": "I read “2026-02-29” as the date, which is not a real date. Write it as YYYY-MM-DD, for example 2026-11-22, so the approval is not confirmed."
+    },
+    {
+      "name": "one digit for the day",
+      "typed": "2026-11-2",
+      "problem": "I read “2026-11-2” as the date, which is not a real date. Write it as YYYY-MM-DD, for example 2026-11-22, so the approval is not confirmed."
+    },
+    {
+      "name": "a month name",
+      "typed": "November 22, 2026",
+      "problem": "I read “November 22, 2026” as the date, which is not a real date. Write it as YYYY-MM-DD, for example 2026-11-22, so the approval is not confirmed."
+    },
+    {
+      "name": "two different separators",
+      "typed": "2026/11-22",
+      "problem": "I read “2026/11-22” as the date, which is not a real date. Write it as YYYY-MM-DD, for example 2026-11-22, so the approval is not confirmed."
+    },
+    {
+      "name": "full-width digits are not digits here",
+      "typed": "２０２６-11-22",
+      "problem": "I read “２０２６-11-22” as the date, which is not a real date. Write it as YYYY-MM-DD, for example 2026-11-22, so the approval is not confirmed."
+    },
+    {
+      "name": "a word",
+      "typed": "today",
+      "problem": "I read “today” as the date, which is not a real date. Write it as YYYY-MM-DD, for example 2026-11-22, so the approval is not confirmed."
+    },
+    {
+      "name": "long text is shown capped at 40 characters",
+      "typed": "2026-11-22 and then a good many more words",
+      "problem": "I read “2026-11-22 and then a good many more wor…” as the date, which is not a real date. Write it as YYYY-MM-DD, for example 2026-11-22, so the approval is not confirmed."
+    }
+  ],
+  "check": [
+    { "name": "a slip is confirmed, and the day kept is the canonical one", "ref": "Email, 22 Nov", "typed": "2026–11–22.", "confirmed": true, "day": "2026-11-22" },
+    { "name": "slashes are confirmed and kept with hyphens", "ref": "Email", "typed": "2026/11/21", "confirmed": true, "day": "2026-11-21" },
+    { "name": "the day the session began is fine", "ref": "Email", "typed": "2026-11-20", "confirmed": true, "day": "2026-11-20" },
+    { "name": "tomorrow is in the future", "ref": "Email", "typed": "2026-11-23.", "confirmed": false, "problem": "The date they approved is in the future, so the approval is not confirmed." },
+    { "name": "before the session began", "ref": "Email", "typed": "2026/11/19", "confirmed": false, "problem": "The date they approved is before this session began, so the approval is not confirmed." },
+    { "name": "a day first date is refused whatever the reference", "ref": "Email", "typed": "22/11/2026", "confirmed": false, "problem": "I read “22/11/2026” as the date. Dates are written year first: write it as YYYY-MM-DD, for example 2026-11-22, so the approval is not confirmed." },
+    { "name": "a reference with no day", "ref": "Email", "typed": "", "confirmed": false, "problem": "Add the date they approved." },
+    { "name": "a day with no reference", "ref": "", "typed": "2026-11-22.", "confirmed": false, "problem": "Say where the approval is." },
+    { "name": "neither", "ref": "", "typed": "", "confirmed": false }
+  ]
+}

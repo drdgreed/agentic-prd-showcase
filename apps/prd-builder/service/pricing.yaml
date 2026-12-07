@@ -1,0 +1,10 @@
+# The one pricing table: US dollars per million tokens at list price, by model id (C-0088). See "Updating prices" in the README.
+# A draft's cost is Claude Code's own figure at list price when the ledger has one; this table prices the tokens only
+# when it does not. A model with no row, or a row with a blank price, shows "cost unavailable" and logs a warning.
+# Prices are Anthropic's list prices for the base (standard) rate, read from https://platform.claude.com/docs/en/about-claude/pricing
+# on the as_of date and matched against the claude-api skill's table (B69). Not included: cache, batch, fast mode or
+# US-only inference (1.1x). The page shows no date of its own, so as_of is the day it was read.
+as_of: '2026-11-03'
+models:
+  claude-opus-5-5: {input: 4, output: 20}
+  claude-sonnet-5-5: {input: 2, output: 10}

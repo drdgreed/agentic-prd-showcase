@@ -1,0 +1,25 @@
+# The packages inside PRD Builder's bundled Python, and nothing else (decisions D34, D36; EX-03 (f)).
+# scripts/fetch_python.mjs installs them with that Python's own pip: --require-hashes --only-binary=:all:, so pip takes
+# only these exact wheels, and each must match one of the hashes below (read from PyPI on 2026-10-01). The wheels named
+# are the ones for CPython 3.12 on macOS (Apple silicon and Intel) and Windows x64.
+#
+# PyYAML: the agents' and the sidecar's YAML. python-docx (with lxml and typing-extensions, its dependencies): the
+# document door reads Word files (D36). pypdf (BSD-3, pure Python; it needs typing-extensions only below Python 3.11):
+# PRD Builder reads text PDFs itself and gives the Assembler their text (D39). pdftotext (GPL) is not bundled.
+pyyaml==6.0.3 \
+    --hash=sha256:fc09d0aa354569bc501d4e787133afc08552722d3ab34836a80547331bb5d4a0 \
+    --hash=sha256:7f047e29dcae44602496db43be01ad42fc6f1cc0d8cd6c83d342306c32270196 \
+    --hash=sha256:5fcd34e47f6e0b794d17de1b4ff496c00986e1c83f7ab2fb8fcfe9616ff7477b
+    # cp312 macosx_11_0_arm64, macosx_10_13_x86_64, win_amd64
+python-docx==1.2.0 \
+    --hash=sha256:3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7
+lxml==6.1.3 \
+    --hash=sha256:0c0710ac085a157b593c38fbcacd950f15c4afa8e2057527185875ab302752bc \
+    --hash=sha256:623c8799c17128753c65699f1c3aa32402657393a9ad6db09ed8b98ddf76611d \
+    --hash=sha256:3e9a00d1c2c30936f7add097c41afc5da6556c580909104aafd382cac92a855c
+    # cp312 macosx_10_13_universal2, macosx_10_13_x86_64, win_amd64
+typing-extensions==4.16.0 \
+    --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
+pypdf==6.19.0 \
+    --hash=sha256:7e5d6e730e7dae87d560a2cee218b852f6498c8be61966f3cd02ead971e48d14
+    # py3-none-any

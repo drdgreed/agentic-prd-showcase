@@ -1,0 +1,193 @@
+name: prd-studio-package
+# PRD Studio's installers (apps/prd-studio/electron-builder.yml): a .dmg for Mac (Apple silicon and Intel) and a
+# per-user installer for Windows x64, each carrying its own Python (D34). Unsigned for now (D35); the Mac app is
+# ad-hoc signed, because macOS on Apple silicon runs no arm64 code without a signature. Each job then checks what it
+# built as a user gets it (apps/prd-studio/e2e/packaged.spec.ts):
+#  - the shipped app, taken out of the .dmg or installed by the installer: named with package.json's version, which the
+#    app itself carries (D59); signature and fuses read back, then started as a user starts it, and with the switches
+#    and variables the fuses and the app refuse;
+#  - a smoke build, the same but with the inspect fuse on and the debugger refusal compiled out (Playwright's
+#    _electron.launch needs Node's inspector), driven through window.prdStudio from preflight to a rehearsal's files.
+# The smoke build is never uploaded. No model is called: rehearsal only, and the runners have no claude command.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apps/prd-studio/electron-builder.yml'
+      - 'apps/prd-studio/package.json'
+      - 'apps/prd-studio/package-lock.json'
+      - 'apps/prd-studio/scripts/fetch_python.mjs'
+      - 'apps/prd-studio/scripts/python-requirements.txt'
+      - 'apps/prd-studio/electron.vite.config.mts'
+      - 'apps/prd-studio/electron/main/index.ts'
+      - 'apps/prd-studio/electron/main/locate.ts'
+      - 'apps/prd-studio/shared/version.ts'
+      - 'apps/prd-studio/e2e/packaged.spec.ts'
+      - 'apps/prd-studio/playwright.packaged.config.ts'
+      - 'sets/Assembler/ASM_M/AGENTS.md'
+      - '.github/workflows/prd-studio-package.yml'
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run: { working-directory: apps/prd-studio }
+    env:
+      # Ad-hoc signing (identity "-") uses no certificate and no secret, so it runs on pull requests too.
+      CSC_FOR_PULL_REQUEST: 'true'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/prd-studio/package-lock.json
+      - name: Install exactly the locked packages (EX-03)
+        run: npm ci
+      - name: Rosetta, so the Intel runtime's own pip can run
+        run: /usr/bin/arch -x86_64 /usr/bin/true 2>/dev/null || sudo softwareupdate --install-rosetta --agree-to-license
+      - name: The bundled Python for each Mac, checked against the release's SHA-256 sums (D34, D36)
+        run: |
+          node scripts/fetch_python.mjs --platform darwin --arch arm64
+          node scripts/fetch_python.mjs --platform darwin --arch x64
+      - run: npm run build
+      - name: The .dmg for Apple silicon and for Intel
+        run: npx electron-builder --mac --arm64 --x64 --publish never
+      - name: Each .dmg's app, copied out as a user would; its version, signature, fuses and contents
+        run: |
+          # The version is package.json's (D59): the .dmg's name and the app's own version both carry it.
+          version=$(node -p "require('./package.json').version")
+          for arch in arm64 x64; do
+            dmg="dist/PRD-Studio-$version-$arch.dmg"
+            [ -f "$dmg" ] || { echo "no $dmg: the .dmg is not named with package.json's version $version"; ls dist; exit 1; }
+            mnt=$(mktemp -d)
+            hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mnt"
+            mkdir -p "$RUNNER_TEMP/$arch"
+            ditto "$mnt/PRD Studio.app" "$RUNNER_TEMP/$arch/PRD Studio.app"
+            hdiutil detach "$mnt"
+            app="$RUNNER_TEMP/$arch/PRD Studio.app"
+            echo "== $dmg: $(du -h "$dmg" | cut -f1)"
+            shown=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")
+            [ "$shown" = "$version" ] || { echo "the app says version $shown; package.json says $version"; exit 1; }
+            codesign --verify --deep --strict --verbose=2 "$app"
+            codesign -dv "$app" 2>&1 | tee "$RUNNER_TEMP/codesign-$arch.txt"
+            grep -q 'Signature=adhoc' "$RUNNER_TEMP/codesign-$arch.txt"
+            codesign -dv "$app/Contents/Resources/python/bin/python3.12" 2>&1 | grep 'Signature=adhoc'
+            for bin in "$app/Contents/MacOS/PRD Studio" "$app/Contents/Resources/python/bin/python3.12"; do
+              echo "$(lipo -archs "$bin")  $bin"
+            done
+            npx electron-fuses read --app "$app" | tee "$RUNNER_TEMP/fuses-$arch.txt"
+            for f in 'RunAsNode is Disabled' 'EnableCookieEncryption is Enabled' 'EnableNodeOptionsEnvironmentVariable is Disabled' \
+                     'EnableNodeCliInspectArguments is Disabled' 'EnableEmbeddedAsarIntegrityValidation is Enabled' \
+                     'OnlyLoadAppFromAsar is Enabled' 'GrantFileProtocolExtraPrivileges is Disabled'; do
+              grep -q "$f" "$RUNNER_TEMP/fuses-$arch.txt" || { echo "fuse not as configured: $f"; exit 1; }
+            done
+            (cd "$app/Contents/Resources" && find repo -type f | sort && cat python/prd-studio-runtime.json)
+          done
+      - name: The shipped app (Apple silicon), started as a user starts it
+        env: { PRD_STUDIO_SHIPPED_APP: '${{ runner.temp }}/arm64/PRD Studio.app/Contents/MacOS/PRD Studio' }
+        run: npx playwright test -c playwright.packaged.config.ts
+      - name: The shipped app (Intel, under Rosetta), started as a user starts it
+        env: { PRD_STUDIO_SHIPPED_APP: '${{ runner.temp }}/x64/PRD Studio.app/Contents/MacOS/PRD Studio' }
+        run: npx playwright test -c playwright.packaged.config.ts
+      - name: The smoke build (inspect fuse on, debugger refusal compiled out; never shipped)
+        run: |
+          PRD_STUDIO_SMOKE_BUILD=1 npm run build
+          npx electron-builder --mac dir --arm64 --x64 --publish never -c.electronFuses.enableNodeCliInspectArguments=true -c.directories.output=dist-smoke
+      - name: The smoke build (Apple silicon), driven through window.prdStudio
+        env:
+          PRD_STUDIO_PACKAGED_APP: '${{ github.workspace }}/apps/prd-studio/dist-smoke/mac-arm64/PRD Studio.app/Contents/MacOS/PRD Studio'
+          PRD_STUDIO_SHOTS: '${{ github.workspace }}/apps/prd-studio/test-results/packaged-shots/mac-arm64'
+        run: npx playwright test -c playwright.packaged.config.ts
+      - name: The smoke build (Intel, under Rosetta), driven through window.prdStudio
+        env:
+          PRD_STUDIO_PACKAGED_APP: '${{ github.workspace }}/apps/prd-studio/dist-smoke/mac/PRD Studio.app/Contents/MacOS/PRD Studio'
+          PRD_STUDIO_SHOTS: '${{ github.workspace }}/apps/prd-studio/test-results/packaged-shots/mac-x64'
+        run: npx playwright test -c playwright.packaged.config.ts
+      - name: The installers
+        uses: actions/upload-artifact@v7
+        with:
+          name: prd-studio-mac-dmg
+          path: apps/prd-studio/dist/*.dmg
+          if-no-files-found: error
+          retention-days: 14
+      - name: Screenshots and test output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: prd-studio-mac-packaged-checks
+          path: apps/prd-studio/test-results/
+          retention-days: 14
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run: { shell: bash, working-directory: apps/prd-studio }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/prd-studio/package-lock.json
+      - name: Install exactly the locked packages (EX-03)
+        run: npm ci
+      - name: The bundled Python, checked against the release's SHA-256 sums (D34, D36)
+        run: node scripts/fetch_python.mjs --platform win32 --arch x64
+      - run: npm run build
+      - name: The installer (NSIS, per user, unsigned)
+        run: npx electron-builder --win nsis --x64 --publish never
+      - name: Installed as a user would (silently, for this user only, no administrator)
+        shell: pwsh
+        run: |
+          # The version is package.json's (D59): the installer's name and the installed app's own version both carry it.
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $setup = Get-Item "dist/PRD-Studio-Setup-$version-x64.exe" -ErrorAction Stop
+          "== $($setup.Name): $([math]::Round($setup.Length / 1MB, 1)) MB"
+          Start-Process -FilePath $setup.FullName -ArgumentList '/S' -Wait
+          # A one-click, per-user install goes to %LOCALAPPDATA%\Programs\<package name> (electron-builder's rule).
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\prd-studio\PRD Studio.exe'
+          if (-not (Test-Path $exe)) { throw "not installed at $exe" }
+          $shown = (Get-Item $exe).VersionInfo.FileVersion
+          if (-not ($shown -like "$version*")) { throw "the app says version $shown; package.json says $version" } else { "version: $shown" }
+          $desktop = [Environment]::GetFolderPath('Desktop')
+          $menu = Join-Path ([Environment]::GetFolderPath('Programs')) 'PRD Studio.lnk'
+          foreach ($lnk in @((Join-Path $desktop 'PRD Studio.lnk'), $menu)) { if (-not (Test-Path $lnk)) { throw "no shortcut $lnk" } else { "shortcut: $lnk" } }
+          Get-Content (Join-Path $env:LOCALAPPDATA 'Programs\prd-studio\resources\python\prd-studio-runtime.json')
+          "PRD_STUDIO_SHIPPED_APP=$exe" >> $env:GITHUB_ENV
+      - name: The installed app's fuses
+        run: |
+          npx electron-fuses read --app "$PRD_STUDIO_SHIPPED_APP" | tee "$RUNNER_TEMP/fuses.txt"
+          for f in 'RunAsNode is Disabled' 'EnableCookieEncryption is Enabled' 'EnableNodeOptionsEnvironmentVariable is Disabled' \
+                   'EnableNodeCliInspectArguments is Disabled' 'EnableEmbeddedAsarIntegrityValidation is Enabled' \
+                   'OnlyLoadAppFromAsar is Enabled' 'GrantFileProtocolExtraPrivileges is Disabled'; do
+            grep -q "$f" "$RUNNER_TEMP/fuses.txt" || { echo "fuse not as configured: $f"; exit 1; }
+          done
+      - name: The installed app, started as a user starts it
+        run: npx playwright test -c playwright.packaged.config.ts
+      - name: The smoke build (inspect fuse on, debugger refusal compiled out; never shipped)
+        run: |
+          PRD_STUDIO_SMOKE_BUILD=1 npm run build
+          npx electron-builder --win dir --x64 --publish never -c.electronFuses.enableNodeCliInspectArguments=true -c.directories.output=dist-smoke
+      - name: The smoke build, driven through window.prdStudio
+        env:
+          PRD_STUDIO_PACKAGED_APP: '${{ github.workspace }}\apps\prd-studio\dist-smoke\win-unpacked\PRD Studio.exe'
+          PRD_STUDIO_SHOTS: '${{ github.workspace }}\apps\prd-studio\test-results\packaged-shots\win-x64'
+        run: npx playwright test -c playwright.packaged.config.ts
+      - name: The installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: prd-studio-windows-installer
+          path: apps/prd-studio/dist/PRD-Studio-Setup-*.exe
+          if-no-files-found: error
+          retention-days: 14
+      - name: Screenshots and test output
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: prd-studio-windows-packaged-checks
+          path: apps/prd-studio/test-results/
+          retention-days: 14

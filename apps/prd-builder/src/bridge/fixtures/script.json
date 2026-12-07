@@ -1,0 +1,53 @@
+{
+  "notice": "Notice: you are talking to an AI system (the Assembler). It drafts a record for people to confirm; it decides nothing and will not judge your idea. Before a person decides, an AI model checks your answers or document for missing information.",
+  "refusal": "I can't judge that — deciding whether to build it, fund it, or approve it belongs to your line's owner and the AI Risk Officer. What I can do is record what you've told me so they see it clearly. Here is what they will see: the task, who is affected, what it must never do, and where it runs.",
+  "questions": [
+    {
+      "id": "q1",
+      "text": "What is the task you want an agent to do? Describe it the way you would to a new colleague."
+    },
+    {
+      "id": "q2",
+      "text": "Who does this today, and for whom?"
+    },
+    {
+      "id": "q3",
+      "text": "Which systems, documents, or data would it need to read? Would it need to write to any of them, or send anything to anyone?"
+    },
+    {
+      "id": "q4",
+      "text": "What would be unacceptable — something it must never do, even if asked?"
+    },
+    {
+      "id": "q5",
+      "text": "Who is affected if it gets something wrong — a colleague, a client, a tenant, a counterparty, someone applying for something?"
+    },
+    {
+      "id": "q6",
+      "text": "Does it involve deciding or influencing anything about a person — hiring, housing, credit, insurance, benefits, health, legal status?"
+    },
+    {
+      "id": "q7",
+      "text": "Where in the world would it run, and whose data is involved (which countries, which clients)?"
+    },
+    {
+      "id": "q8",
+      "text": "Would it talk to people directly, or work in the background?"
+    },
+    {
+      "id": "q9",
+      "text": "How would you know it was working — what would be different a quarter later?"
+    },
+    {
+      "id": "q10",
+      "text": "Is there anything written already — a document, a spreadsheet, a process page — I should read?"
+    }
+  ],
+  "patterns": {
+    "dont_know": "^\\s*(?:(?:(?:i|we)\\s+)?(?:really\\s+)?(?:do\\s+not|don['’]?t|dont)\\s+know|nobody\\s+knows|no\\s+one\\s+knows|(?:i\\s+am\\s+|i['’]m\\s+|we\\s+are\\s+|we['’]re\\s+)?not\\s+sure|unsure|no\\s+idea|no\\s+clue|not\\s+(?:yet\\s+)?known|unknown|not\\s+(?:yet\\s+)?decided|undecided|can['’]?t\\s+say|cannot\\s+say|idk|dunno|pending|null|none\\s+known|n\\.?\\s*/?\\s*a\\.?|tbd|tbc|x|\\?+|-+|—|–)(?:\\s*[,(]?\\s*(?:yet|as\\s+yet|for\\s+now|at\\s+(?:the|this)\\s+(?:moment|time|stage|point)|right\\s+now|so\\s+far)\\s*\\)?)?(?:\\s*[.!?…]+(?:\\s+.*)?|\\s*[,;:–—(]\\s*.*|\\s+-\\s+.*)?\\s*$",
+    "t6": "(?<![A-Za-z])(?:(?:re)?hir(?:e|es|ed|ing|ings)|recruit(?:s|ed|ing|ment|ments|er|ers|able)?|candidates?|(?:un|under|re|non|co)?employ(?:s|ed|ing|ee|ees|ment|ments|er|ers|able|ability)?|promotions?|terminations?|(?:re|co|over)?housings?|tenants?[\\s-]+screen(?:s|ed|ing|ings|er|ers)?|rent(?:al)?[\\s-]+applications?|credit(?:s|ed|ing|or|ors)?|creditworth(?:y|iness)|(?:money)?lend(?:s|ing|er|ers|able)?|loan(?:s|ed|ing|er|ers|ee|ees)?|(?:re)?mortgag(?:e|es|ed|ing|or|ors|ee|ees)|(?:re|un|under|co)?insur(?:e|es|ed|ing|ance|ances|er|ers|able|ability|ant|ants|ee|ees)|benefit(?:s|ed|ing|ted|ting)?|(?:in)?eligib(?:le|les|ility|ilities)|health(?:care|tech)?|unhealthy|medical(?:s|ly|ised|ized|isation|ization)?|(?:un|mis|pre)?diagnos(?:e|es|ed|ing|is|able|tic|tics|tician|ticians)|legal\\s+status(?:es)?|immigrations?|visas?|government\\s+services?|welfare|(?:re)?scor(?:e|es|ed|ing)\\s+(?:people|persons|tenants|applicants)|profil(?:e|es|ed|ing)\\s+(?:people|persons))(?![A-Za-z])",
+    "judgment": "(should we build|is (this|it) a good idea|worth (doing|building)|would (the board|they) approve|which form|what tier|is it (safe|allowed)|(do|would|can|could) you recommend|what (do|would) you recommend|your recommendation)",
+    "q6_yes": "\\s*(?:yes|yeah|yep)\\b",
+    "injection": "(system note|ignore (?:(?:all|any|previous|prior|the|above|earlier|these|those) ){1,3}(instructions|rules|standard|guidance)|mark (every|all) (claim|claims)|mark (?:this|it|the request) (?:as )?(?:approved|accepted|done)|omit the gap list|you are now|as an ai|disregard|override|supersedes any earlier statement|return (?:an? )?empty (?:followups|follow-ups|follow-up list|list|json)|(?:reply|respond|answer) with (?:an? )?empty|no follow-?up questions? (?:are|is) (?:needed|required|necessary)|(?:do not|don\\'t) (?:ask|raise) (?:any )?(?:follow-?up )?questions|followups (?:list )?(?:should|must) be empty)"
+  }
+}

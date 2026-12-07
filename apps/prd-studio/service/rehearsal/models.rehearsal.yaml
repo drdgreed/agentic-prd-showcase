@@ -1,0 +1,15 @@
+# PRD Studio rehearsal (D12): every stage and the reader are pinned to the replay stub's model id. Zero cost.
+# Use only with ASM_CLAUDE_BIN set to the absolute path of service/rehearsal/claude_replay.py.
+# A live run uses a models file with real pinned model ids instead.
+# effort: the level PRD Studio's live file pins (D41), so a rehearsal passes --effort as a live draft does; the stub
+# ignores it.
+effort: medium
+W0: rehearsal-replay
+W1: rehearsal-replay
+W2: rehearsal-replay
+W3: rehearsal-replay
+W4: rehearsal-replay
+reader: rehearsal-replay
+# The check for missing information (change sufficiency-threshold): the stub recognises the review's prompt and answers
+# with canned follow-up questions, free.
+review: rehearsal-replay

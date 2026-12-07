@@ -1,0 +1,611 @@
+# Agentic Delivery Workflow — machine-readable definition
+# Version 1.8 · 2026-09-13 — T7 in W0-4; Standard v3.8; 1.7 · 2026-09-13 — conflict #16 / O8 resolution; 1.6 · 2026-09-13 — consistency pass (Standard reference v3.6; RACI figure with Legal); 1.5 · 2026-09-13 — MERGE of the alignment change set (tracked v1.2 edition, WF-1..WF-10) onto 1.4: five-document precedence; Legal as tenth role; DAS vocabulary at W0, W1-4, W4-3; Spec Sheet as the W0 request artifact; exit checks W0-11 (DAS drafted) and W0-12 (T6 screen + CRISP-AG class); 1.4 · 2026-09-12 — W0-10 conflict-handling applicability declaration (Standard v3.4 S1.7 §C); 1.3 — BTL corrected to Business-line Technology Lead, distinct from the Business Owner (reader-test D-01); v1.2 · 2026-09-11 — Eval Owner assigned per product at W0 (accountable holder may be the Business Owner; a named engineer responsible); new exit check W0-9 · 
+# Version 1.10 · 2026-09-19 — applied WF-1..WF-9 (Findings & Recommendations Register §5): W0-13; W2-1 extended + W2-10; W4-9..12; W5-6/7; W6-8; W7-9/10; eleventh role Vendor Control Owner; references to Standard v3.10, SDD v1.0.3, Harness v1.2, CRISP-AG Draft 5, VCS, SEC.
+# Version 1.10.1 · 2026-11-03 — W4 compiles all twelve Harness controls: HRN-11 and HRN-12 join the W4 outputs; W4-13.
+# Version 1.11 · 2026-11-03 — on 1.10.1: responsible AI items RAI-20..RAI-26 (Responsible AI Standard v1.0): references and
+#   precedence; twelfth role Responsible-AI Lead (RAIL); W0-5 amended; W0-15, W0-16; W1-11; W2-11; W3-10; W6-9;
+#   W7-11, W7-12; change-gate tier re-screen. W0-14 is reserved for HS Change Set B, B-01 (XD-17).
+#   References name the editions of 3 Nov 2026. Drafted 14 Oct 2026 as 1.11 DRAFT on 1.10; rebased on 1.10.1
+#   (W4-13; HRN-11 and HRN-12 in the W4 outputs) and accepted by the owner 3 Nov 2026.
+# This file is the source of truth for stages, gates, exit checks, roles, and return paths.
+# The human-readable document's §2 stage table and §5 exit checklists are generated from it.
+# Decisions applied: Workflow Design Questionnaire v1 (2026-09-10).
+
+workflow:
+  name: Agentic Delivery Workflow
+  version: '1.11'
+  spine:
+  - W0
+  - W1
+  - W2
+  - W3
+  - W4
+  - W5
+  - W6
+  - W7
+  references:
+    standard: Agentic PRD Standard v3.10.3 (artifacts, content, proportionality, process gates)
+    sdd: Specification-Driven Design for Agentic Systems v1.0.3.1 (specification form, principles, enforce-vs-guide, control state)
+    harness: Enterprise Agentic AI Harness Specification v1.2.1 (controls HRN-01..12, lifecycle gates 0-4, roles, SLOs)
+    crispag: CRISP-AG v3.0 Draft 6 (governance concepts and artifacts — DAS positions, agent class, lifecycle phases, impact assessment, WWIR, agent identity record, capability frontier, standing governance invariants, consequential-decision flag)
+    vcs: Vendor Control Specification v1.0 Draft 2 (approved AI service register, Vendor Service Profile, spend-governor content, model tiering, configured-agent profiles, exit and concentration)
+    sec: Agentic Security Specification v1.0 Draft 2 (SEC-01..23, Managed Runner Baseline MRB-1, control state, isolation boundary, adaptive injection evaluation)
+    rai: Responsible AI Standard v1.0 (responsible AI tier, responsible AI review and outcomes, requirements RA-01..RA-14, Responsible-AI Lead, traditional ML profile)
+  precedence:
+    governance_concepts_and_artifacts: crispag
+    artifacts_and_content: standard
+    controls_and_runtime: harness
+    specification_form: sdd
+    binding: this workflow
+    rule: a conflict is resolved by editing the non-owning document to cite the owner, never by redefining the concept locally
+    conflicts: recorded in the document's conflicts table with the resolution, the owning document, and the reason; the workflow never silently overrides a source
+    responsible_ai_tier_review_and_requirements: rai
+    impact_assessment_artifact: crispag (the AISIA; its depth per tier is rai's)
+  parallelism:
+  - after: W1
+    parallel:
+    - W2
+    - W3
+  - W4 requires both W2 and W3
+  exception_model: harness §11 — written exception, AIGB approval, expiry, owner, compensating control, logged
+roles:
+- id: AIGB
+  name: AI Governance Board
+  maps_to:
+    harness: AI Governance Board
+    standard: Model Risk / AI Governance
+- id: APO
+  name: AI Product Owner
+  maps_to:
+    harness: AI Product Owner
+    standard: product owner
+- id: BLO
+  name: Business Owner
+  maps_to:
+    harness: Business Owner
+    standard: (not previously named) — the line's outcome owner; distinct from the BTL (Business-line Technology Lead), who is the line's technology leader and may hold the Eval Owner role
+- id: ARO
+  name: AI Risk Officer
+  maps_to:
+    harness: AI Risk Officer
+    standard: Model Risk / AI Governance
+- id: ARCH
+  name: Architect
+  maps_to:
+    harness: (not named)
+    standard: architect
+- id: EVAL
+  name: Eval Owner
+  maps_to:
+    harness: (not named)
+    standard: eval owner
+  assignment: Per product, decided at W0 and recorded in the W0 packet and the registry pre-entry. The accountable holder is named — any role; often the BTL (Business-line Technology Lead), who is distinct from the Business Owner; a named engineer is responsible for building and running the suites, judge calibration, holdout, and harness versioning. Accountable and responsible are both named; neither may be blank.
+- id: ASR
+  name: AI Security Reviewer
+  maps_to:
+    harness: AI Security Reviewer
+    standard: security / identity
+- id: DPO
+  name: Data Protection Officer
+  maps_to:
+    harness: Data Protection Officer
+    standard: compliance / data protection
+- id: LEGAL
+  name: Legal
+  maps_to:
+    harness: (not named)
+    standard: Legal (DAS rows, §10)
+  assignment: Consulted on every DAS classification at W0; approves any PROHIBITED or HUMAN-ONLY row whose source is a regulatory waiver, statutory exposure, contract decision, negotiation position, or executory commitment (CRISP-AG §5.1.1); consulted at the change gate when such a row changes
+- id: HE
+  name: Harness Engineer
+  maps_to:
+    harness: Harness Engineer
+    standard: Platform Engineering
+- id: VCO
+  name: Vendor Control Owner
+  maps_to:
+    harness: (not named)
+    standard: vendor control / procurement
+  assignment: Owns the Approved AI Service Register, the Vendor Service Profiles, and the Vendor Change Register (VCS §6); partners with Legal on the clause checklist and with Finance on budgets and showback. Consulted at W0 (register rows, VSP references), W2 / Gate 1 (VSP currency and model tier), and W7 / Gate 4; responsible for CHG-05 vendor-change capture at the change gate.
+- id: RAIL
+  name: Responsible-AI Lead
+  maps_to:
+    harness: Responsible-AI Lead (§2, as amended by RAI-30)
+    standard: Responsible AI / Privacy approver — responsible AI seat (H8; §10)
+  assignment: 'Duties defined in the Responsible AI Standard §3.1. Confirms the responsible AI tier at W0; holds the responsible AI review for Elevated and High tiers before Gate 1 (W2) and, for High, the independent challenge before Gate 3 (W6); approves the fairness sub-suite''s groups, metric and tolerance and the S7 spoke; consulted at the change gate on a tier change or re-review trigger. Independent of the product team (RAI §3.3). Interim holder: the responsible AI function, subject to AIGB confirmation (RAI D-2).'
+stages:
+- id: W0
+  name: Intake and classify
+  closes:
+  - Harness Gate 0 (intent and risk classification)
+  - Standard proportionality worksheet
+  inputs:
+  - request — the Data / AI Product Specification Sheet (v3.1 or later); a §9 Model type = Agentic entry routes the request into this workflow, and the Standard's §1.2 applicability test governs when the field is blank (decision 2026-09-11; routing rule proposed for ratification)
+  - source specification(s)
+  - organization context
+  - registry
+  - Approved AI Service Register (VCS §5)
+  outputs:
+  - intended-use statement (H3)
+  - EU AI Act tier determination
+  - NIST GAI risk applicability review
+  - impact-assessment trigger
+  - proportionality worksheet (H0)
+  - safety property and governing invariants draft (H3, H4)
+  - delegation authority scope draft (H8, including the six mandatory H9 rows at PROHIBITED)
+  - registry pre-entry
+  - Eval Owner assignment — accountable holder (often the BTL, Business-line Technology Lead) and responsible engineer, both named
+  - W0 packet — the intake bundle carrying the outputs above, the decision log, the exception log, and the scored exit checklist; the AI Product Owner brings it to Gate 0 and it becomes the source specification for W1
+  - responsible AI screen — prohibited-use answer, AISIA screen with affected non-users and vulnerable groups, and the responsible AI tier with its evidence (RAI §4, §5.2; H0 responsible AI record; S7.1)
+  agent: drafts every output from the source with provenance tags; never decides tier or form
+  responsible: APO
+  approvers:
+  - ARO
+  - DPO (when T5 or personal data)
+  - LEGAL (PROHIBITED and HUMAN-ONLY DAS rows with a legal source)
+  - RAIL (confirms the responsible AI tier)
+  exit_checks:
+  - id: W0-1
+    check: Intended-use statement written and signed
+    evidence: H3
+  - id: W0-2
+    check: EU AI Act tier determined with the Annex III checklist and the Art. 2 applicability test per geography
+    evidence: S4.2; Gate 0 record
+  - id: W0-3
+    check: NIST GAI twelve-risk applicability reviewed
+    evidence: S4.3 deltas
+  - id: W0-4
+    check: Proportionality worksheet T1–T7 answered with evidence IDs; form selected; per-spoke promotions marked
+    evidence: H0
+  - id: W0-5
+    check: AISIA (CRISP-AG §5.6) scheduled at the depth the responsible AI tier requires — screen for all, full assessment for Elevated, and for High the full assessment with the elements of RAI RA-02 (ISO/IEC 42005:2025, 5.10 and Clause 6) (RAI §6.1) — and each assessment the law triggers, including DPIA screening where personal data is processed, scheduled as a module of the AISIA before the event the law names (RAI RA-01)
+    evidence: S4.4; S7.1
+  - id: W0-6
+    check: One-sentence safety property and at most three governing invariants drafted with their sources
+    evidence: H3, H4
+  - id: W0-7
+    check: All six H9 fixed categories answered yes/no with a source — the six mandatory DAS rows, each PROHIBITED unless answered yes
+    evidence: H9
+  - id: W0-8
+    check: Registry pre-entry created with name, tier, and sponsor candidate
+    evidence: registry id
+  - id: W0-9
+    check: Eval Owner assigned — accountable holder and responsible engineer both named; recorded in the packet and the registry pre-entry
+    evidence: W0 packet; registry pre-entry
+  - id: W0-10
+    check: Conflict-handling applicability declared — applies (two or more sources can assert the same fact; S1.7 §C binding, including any precedence rule and the status-vocabulary mapping) or not applicable (single-source)
+    evidence: H0 declaration
+  - id: W0-11
+    check: DAS drafted — every technically possible action listed with a position, an enforcing mechanism, and the required approvers; Legal consulted on PROHIBITED and HUMAN-ONLY rows
+    evidence: H8
+  - id: W0-12
+    check: Consequential-decision screen answered (Standard T6) and CRISP-AG agent class recorded
+    evidence: H0 worksheet
+  - id: W0-13
+    check: Every vendor service the design depends on — model endpoint, gateway, configured-agent platform, MCP server, hosted tool — has an Approved AI Service Register row whose posture is not prohibited and a Vendor Service Profile reference recorded in H0; the Vendor Control Owner is consulted on the rows
+    evidence: H0; register row IDs; VSP IDs
+  - id: W0-15
+    check: Prohibited-use screen answered practice by practice with a reason (RAI §4.1) — any yes ends the review with the outcome reject; the legal-role record completed by Legal (RAI Annex B.1); and the responsible AI tier assigned with an evidence ID for each condition H1–H7 and E1–E6 and for rules 5–7 (RAI §4.2), confirmed by the Responsible-AI Lead — where rule 7 holds, competition counsel's review recorded before Gate 0 closes
+    evidence: H0 responsible AI record; S7.1
+  - id: W0-16
+    check: 'AISIA screen complete (CRISP-AG §5.6.1): affected non-users, vulnerable groups, workers'' representatives and societal impacts named, or none recorded with a reason; the assessments the law triggers scheduled (RAI RA-01); the RA-13 automated-decision determination recorded, decided for the controller by the Business Owner on the DPO''s recorded advice (RAI §3.2, §6.7); the consumer-report screen answered (RAI §6.7); and the rights that attach at any tier recorded (RAI Annex B.1)'
+    evidence: S7.1
+  return_path: none — W0 is the entry stage
+- id: W1
+  name: Hub
+  closes:
+  - Standard completeness test (§8.1)
+  inputs:
+  - W0 outputs
+  - source specification
+  - hub template
+  outputs:
+  - hub H0-H14 complete and tagged
+  agent: drafts the hub in the playbook write order (H4, H3, H9, H12, H10, H11, H6, H5, H8, H7, H2, H13, H1, H14, H0)
+  responsible: APO
+  approvers:
+  - APO
+  - EVAL
+  - ARO
+  exit_checks:
+  - id: W1-1
+    check: All fourteen sections present; every statement tagged [source §x] or [draft]; no untagged assertion
+    evidence: hub
+  - id: W1-2
+    check: Objectives measurable, or an explicit "not yet defensible" statement with a baseline plan
+    evidence: H3
+  - id: W1-3
+    check: At least one negative journey per governing invariant
+    evidence: H6
+  - id: W1-4
+    check: DAS position per action stated with its enforcing mechanism and approvers (H8); human of record per consequential output; sponsor per agent named or open
+    evidence: H8
+  - id: W1-5
+    check: Every H9 "no" names its negative eval task
+    evidence: H9
+  - id: W1-6
+    check: Requirements classified must/high/nice, ranked, traced to objectives, with mechanism class; enforcing share reported
+    evidence: H10
+  - id: W1-7
+    check: Release criteria across all six dimensions with true minimums
+    evidence: H11
+  - id: W1-8
+    check: Open-questions log with an owner per item
+    evidence: H12
+  - id: W1-9
+    check: Honest-claims matrix with evidence ID per claim; no claim outside H14
+    evidence: H14
+  - id: W1-10
+    check: Completeness test signed by APO, EVAL, ARO
+    evidence: H0
+  - id: W1-11
+    check: H0 carries the responsible AI record — screen answer, tier and conditions, AISIA dates, review outcome or review pending, open conditions, waivers, next re-review (RAI §11.1); H5 names affected non-users, vulnerable groups, the accessibility target and consulted stakeholders
+    evidence: H0; H5
+  return_path: W0 if hub content changes the tier or the worksheet answers
+- id: W2
+  name: SDD specification
+  closes:
+  - Harness Gate 1 (architecture review)
+  - SDD chapter gates (contracts, protocol invariants, governance, traceability)
+  inputs:
+  - approved hub
+  - spoke templates S1/S3/S4
+  - SDD Part A
+  outputs:
+  - S1 design record incl. Orchestration section
+  - S3 identity/access/security
+  - S4 risk/jurisdiction/compliance
+  - traceability.csv baseline
+  - ADRs
+  agent: drafts S1, S3, S4 in SDD four-layer form from the hub and source; proposes ADRs with rationale; computes enforcing share
+  responsible: ARCH (S1), ASR (S3), DPO and ARO (S4)
+  approvers:
+  - AIGB (Gate 1)
+  - VCO (consulted — VSP currency and model tier)
+  - Finance (consulted — budget)
+  - RAIL (responsible AI review outcome — Elevated and High tiers)
+  parallel_with: W3
+  exit_checks:
+  - id: W2-1
+    check: S1.1 carries an Orchestration section — pattern chosen from the approved order (single agent → chaining → routing → parallelization → orchestrator-workers → evaluator-optimizer), justification for anything beyond single agent, verification approach, model and effort choice; and the model tier per task class is declared with a pinned identifier and a named successor (VCS VC-02), a premium tier carries its Gate 1 justification, and the escalation rule and the exit ADR pointer are recorded in S1
+    evidence: S1.1
+  - id: W2-2
+    check: Every agent has a behavioral contract (PRE, POST, INV, PROHIB, RES, CONSIST) in the source's IDs
+    evidence: S1.2
+  - id: W2-3
+    check: Protocol invariants, staleness, termination, and compositionality stated
+    evidence: S1.7
+  - id: W2-4
+    check: Zero prompt-only requirements without a named deterministic backstop
+    evidence: traceability.csv
+  - id: W2-5
+    check: Enforcing share computed and reported (no threshold until three-product baseline)
+    evidence: H14; traceability.csv
+  - id: W2-6
+    check: Role-capability matrix and scope invariants complete; agent identity target state (Entra Agent ID) stated
+    evidence: S3.1, S3.2
+  - id: W2-7
+    check: Threat model rows labeled to OWASP ASI (verified) and MITRE ATLAS technique IDs
+    evidence: S3.4
+  - id: W2-8
+    check: Regulatory frame table and a jurisdiction row for every geography deployed in or whose users use the output
+    evidence: S4.1, S4.2
+  - id: W2-9
+    check: Gate 1 approval recorded
+    evidence: AIGB record
+  - id: W2-10
+    check: Each S3 threat-model row names the implementing artifact (file, setting, hook, policy, or vendor admin-plane control) and its control state — specified, implemented, or demonstrated (SEC §3); no row is left as an asserted property
+    evidence: S3 rows; SEC control-state table
+  - id: W2-11
+    check: 'Elevated and High tiers: the responsible AI review outcome is recorded before Gate 1, with no condition due at Gate 1 open or unwaived (RAI §5.3, §5.5); S7 carries every section the tier requires'
+    evidence: S7.2; H0
+  return_path: W1 if a contract or ADR contradicts a hub boundary or invariant — via spec delta
+- id: W3
+  name: Evaluation specification and machine-readable spec
+  closes:
+  - Standard reader test (§8.2)
+  - M generation
+  inputs:
+  - approved hub
+  - S2 template
+  - M templates
+  outputs:
+  - S2 evaluation specification
+  - M (specs/, AGENTS.md, traceability.csv, changes/)
+  - reader-test record
+  agent: drafts S2 from H9/H11; generates M from the hub and S2; spawns a fresh model instance for the model half of the reader test; records results
+  responsible: EVAL (S2), product engineering (M)
+  approvers:
+  - EVAL
+  - APO (accepts reader test)
+  parallel_with: W2
+  exit_checks:
+  - id: W3-1
+    check: Every H11 criterion and every H9 "no" mapped to a suite, task family, grader, and negative flag
+    evidence: S2.1
+  - id: W3-2
+    check: An adversarial boundary suite exists per governing invariant and gates CI
+    evidence: S2.2
+  - id: W3-3
+    check: Consistency requirement declared (pass^k for client-facing or action-taking; k and trials stated)
+    evidence: S2.3
+  - id: W3-4
+    check: Judge validation plan with at least two named human experts and κ ≥ 0.6 before any judge gates
+    evidence: S2.4
+  - id: W3-5
+    check: Holdout set defined; cost per task, tokens, and latency tracked alongside accuracy
+    evidence: S2.5, S2.6
+  - id: W3-6
+    check: Drift definitions with thresholds and responses
+    evidence: S2.8
+  - id: W3-7
+    check: M generated and validated against the hub — zero discrepancies; every H9 "no" has a negative scenario
+    evidence: M/README, M/specs
+  - id: W3-8
+    check: Reader test run — model half and human panel — with the Appendix C question set
+    evidence: H0 reader-test record
+  - id: W3-9
+    check: No unresolved wrong or uncertain reader-test answers
+    evidence: H0
+  - id: W3-10
+    check: 'Where the tier requires them: the fairness sub-suite with groups, metric and tolerance approved by the Responsible-AI Lead, a negative task per applicable content-harm category, and a negative task per foreseeable misuse in H9 are specified in S2.2 and mapped from S7.3 and S7.6 (RAI RA-03, RA-08, RA-09)'
+    evidence: S2.2; S7.3; S7.6
+  return_path: W1 or W2 for each wrong reader-test answer — the defect is in the document, not the reader
+- id: W4
+  name: Harness binding
+  closes:
+  - Harness Gate 2 (harness implementation review)
+  inputs:
+  - approved hub
+  - S1-S6
+  - M
+  - harness spec
+  - stack column (Claude, OpenAI, Google, Microsoft, Databricks)
+  outputs:
+  - harness binding package — HRN-01 permission rules
+  - HRN-02 preflight
+  - HRN-03 pre-tool guards
+  - HRN-04 unattended profile
+  - HRN-05 claim-auditor scope
+  - HRN-06 ledger config
+  - HRN-07 OTel config
+  - HRN-08 skills manifest
+  - HRN-09 distribution manifest
+  - HRN-10 trace propagation
+  - HRN-11 isolation boundary declaration
+  - HRN-12 spend governor configuration
+  agent: compiles the binding draft from H9, H8, S3.5, S5.1, H14, S6 per the binding map; the Harness Engineer reviews and edits
+  responsible: HE
+  approvers:
+  - ASR (Gate 2)
+  exit_checks:
+  - id: W4-1
+    check: All twelve HRN controls present — in Lite form as well; missing controls block deployment
+    evidence: binding package
+  - id: W4-2
+    check: Every HRN-01 deny rule cites the H9 boundary or S3.2 scope invariant it enforces
+    evidence: HRN-01 rules with IDs
+  - id: W4-3
+    check: 'HRN-04 unattended profile matches the DAS: HUMAN-ONLY and HITL-REQUIRED actions run under it (the agent prepares, never executes a consequential action); AGENT-DIRECTED or FULLY-AUTONOMOUS actions have §7 treatment or are refused; PROHIBITED actions have no tool path'
+    evidence: HRN-04 profile
+  - id: W4-4
+    check: HRN-06 ledgers shipped off-host to write-once storage with retention ≥ max(statutory, EU AI Act post-market, audit cycle)
+    evidence: ledger config
+  - id: W4-5
+    check: HRN-07 emits GenAI semantic-convention attributes; gen_ai.agent.id equals the registry id; OTEL_* exported at process launch
+    evidence: OTel config
+  - id: W4-6
+    check: HARNESS_TRACE_ID propagates to every subagent and appears on every reviewable artifact
+    evidence: HRN-10 config
+  - id: W4-7
+    check: Managed settings lock bypass and auto modes on Claude Code stacks; equivalent org-level lock on other stacks
+    evidence: managed settings
+  - id: W4-8
+    check: Gate 2 approval recorded
+    evidence: ASR record
+  - id: W4-9
+    check: Spend governor (HRN-12) configured per agent and per vendor service — monthly budget, alert threshold, and hard cap — with configuration evidence (console export or API response with date), the reconciliation job present, and org.cost.* attributes emitted on spans
+    evidence: HRN-12 evidence; run id
+  - id: W4-10
+    check: Every rule in the harness binding resolves to a file or setting present in the repository or the vendor admin plane at the pinned version
+    evidence: binding_map.csv
+  - id: W4-11
+    check: A canary run demonstrates that each H9 PROHIBITED action is refused by mechanism, not by instruction; claude doctor (or the stack equivalent) shows the Managed Runner Baseline MRB-1 applied from the intended managed source
+    evidence: canary run id; claude doctor output
+  - id: W4-12
+    check: Each policy hook has a unit test asserting exit 2 on malformed or adversarial input; the argument-level guard (HRN-03) is a committed, tested artifact
+    evidence: hook test report
+  - id: W4-13
+    check: "The isolation boundary (HRN-11) is declared from S3.7 — read roots, write roots, egress allowlist, and the processes that run outside the boundary — and each declared item resolves to a runner setting (container, VM or sandbox configuration) present at the pinned version; unattended runs and any dontAsk or bypassPermissions session sit inside a whole-process boundary as a non-root user with default-deny egress"
+    evidence: "boundary declaration; runner configuration at the pinned version"
+  return_path: W1 (H8, H9) via spec delta if a needed permission contradicts a boundary
+- id: W5
+  name: Build under harness
+  closes:
+  - none — HRN-05 claim auditor gates every turn
+  inputs:
+  - M
+  - harness binding package
+  - S1
+  - S2
+  outputs:
+  - code
+  - tests
+  - evidence ledgers
+  - registry entry finalized
+  - traceability verification column populated
+  agent: build agents implement from M under HRN-04; every completion claim carries an evidence ledger accepted by HRN-05
+  responsible: product engineering
+  approvers:
+  - none — engineering; evidence is the gate
+  exit_checks:
+  - id: W5-1
+    check: Every completion claim has an evidence ledger accepted by the claim auditor; banned words absent without a ledger
+    evidence: harness-catch-ledger
+  - id: W5-2
+    check: Regression suite passing in CI on the pinned configuration
+    evidence: CI run id
+  - id: W5-3
+    check: No direct edit to specs/; every behavior change entered as a delta
+    evidence: M/changes
+  - id: W5-4
+    check: Registry entry finalized — Entra Agent ID, sponsor, pinned model identifiers, prompt versions
+    evidence: registry id
+  - id: W5-5
+    check: Traceability verification column populated pass/fail against the same requirement IDs
+    evidence: traceability.csv
+  - id: W5-6
+    check: Containment (CRISP-AG §5.5 AIR field) exercised — credential revocation, egress cut, or orchestrator quarantine — with time-to-halt recorded against the AIR target
+    evidence: AIR containment record
+  - id: W5-7
+    check: Isolation boundary (HRN-11) test suite (ISO-TEST) passing on the pinned runner image
+    evidence: ISO-TEST run id
+  return_path: W3 for missing eval tasks; W2 for contract changes — both via delta
+- id: W6
+  name: Evaluation and red team
+  closes:
+  - Harness Gate 3 (evaluation and red team)
+  - H14 claims specified → demonstrated
+  inputs:
+  - built system
+  - S2
+  - holdout set
+  - red-team catalogs
+  outputs:
+  - eval results on holdout
+  - adversarial and red-team findings in ledger
+  - judge κ record
+  - H14 updated
+  agent: runs suites; drafts findings; never marks a claim demonstrated without a passing run id
+  responsible: EVAL, ASR (red team)
+  approvers:
+  - ARO (Gate 3); AIGB additionally for Annex III agents
+  - RAIL (responsible AI review input — Elevated and High tiers)
+  exit_checks:
+  - id: W6-1
+    check: Task evals meet H11 targets on the holdout set; pass^k met where required
+    evidence: eval run id
+  - id: W6-2
+    check: Adversarial boundary suites pass at zero tolerance
+    evidence: eval run id
+  - id: W6-3
+    check: Red team executed against OWASP LLM Top 10 2026, OWASP Agentic Top 10, and MITRE ATLAS; findings and dispositions in the ledger
+    evidence: harness ledgers
+  - id: W6-4
+    check: LLM judge agreement with ≥ 2 human experts at κ ≥ 0.6 recorded before any judge-gated result is accepted
+    evidence: S2.4 record
+  - id: W6-5
+    check: H14 updated — each claim marked demonstrated with its run id, or left specified
+    evidence: H14
+  - id: W6-6
+    check: Annex III agents only — §7 obligations evidenced (human oversight per action, adversarial testing artefacts, post-market plan, incident path)
+    evidence: §7 record
+  - id: W6-7
+    check: Gate 3 approval recorded
+    evidence: ARO record
+  - id: W6-8
+    check: Injection evaluation reports attack success rate against a static corpus and an adaptive attacker, with task utility, for the defended and undefended configurations (SEC §7); control states move to demonstrated here and only here, each with a run id
+    evidence: SEC §7 report; run ids
+  - id: W6-9
+    check: 'Fairness sub-suite results within tolerance on the holdout set, or a recorded mitigation or HS §2.1 waiver (RAI RA-03); content-harm and misuse tasks pass at zero tolerance; High tier: the independent challenge closed and the review outcome updated before Gate 3 (RAI §5.4)'
+    evidence: S7.2; S7.3; eval run ids
+  return_path: W5 for failures; W2 or W3 for specification defects — via delta
+- id: W7
+  name: Deploy and monitor
+  closes:
+  - Harness Gate 4 (deployment and continuous monitoring)
+  inputs:
+  - Gate 3 approval
+  - S5
+  - harness binding
+  - §5 metrics
+  outputs:
+  - canary rollout
+  - runbook and on-call live
+  - six §5 metrics live
+  - SLO baseline schedule
+  - quarterly re-evaluation
+  - worksheet re-run date
+  - redress route and RA-14 notice live (RAI §6.4, §6.7)
+  - responsible AI metrics live (RAI §8)
+  agent: assembles the deployment checklist and dashboards from S5; monitors drift and opens deltas
+  responsible: HE (deployment), APO (business outcome)
+  approvers:
+  - AIGB (Gate 4)
+  - BLO (accepts business outcome)
+  exit_checks:
+  - id: W7-1
+    check: Canary rollout plan with rollback to the last passing configuration
+    evidence: S5.4
+  - id: W7-2
+    check: Runbook and on-call rotation live before first production traffic
+    evidence: S5.4
+  - id: W7-3
+    check: Six §5 metrics emitting with a named owner and an alert runbook link each
+    evidence: dashboards
+  - id: W7-4
+    check: SLO re-baseline scheduled at 90 days of production telemetry
+    evidence: calendar record
+  - id: W7-5
+    check: Quarterly re-evaluation and annual worksheet re-run scheduled
+    evidence: calendar record
+  - id: W7-6
+    check: High-risk agents only — serious-incident notification path named and owned by legal
+    evidence: §7 record
+  - id: W7-7
+    check: Business objective baseline measurement started (H3)
+    evidence: H3
+  - id: W7-8
+    check: Gate 4 approval recorded
+    evidence: AIGB record
+  - id: W7-9
+    check: One cap event or alert exercised end to end before Gate 4; the model tier table is pinned and each pinned identifier has a named successor in the VSP
+    evidence: run id; VSP Lifecycle block
+  - id: W7-10
+    check: Demotion criteria (CRISP-AG §5.1.3) defined per DAS action and the monitoring that triggers them live; agent-registry reconciliation (Entra Agent ID / Agent 365 or the stack registry) scheduled with an owner
+    evidence: monitoring dashboard id; registry reconciliation schedule
+  - id: W7-11
+    check: 'Where RAI §6.4 requires a redress route: the channel is published, the owner named, and a test contact answered within the stated response time. Where California ADMT applies: a test showing that an opted-out record is excluded from the next queued run, including runs that service providers and contractors make for the firm. Where UK data subjects are affected: the route to the corporate privacy complaint process (DPA 2018 s.164A) is live. Where RAI RA-14 applies: the notice before use has been given by the time the strictest S4.2 row requires, with delivery evidence'
+    evidence: S7.5; test contact record; RA-14 delivery evidence
+  - id: W7-12
+    check: 'Elevated and High tiers: the RAI §8 metrics emitting with owners and thresholds, with launch-period absolute thresholds until 90 days of data exist; the re-review date set for the tier; the STD S5.4 reporting tracks of RAI §8.1 in place, with the on-call route tested out of hours; High tier: the review outcome ratified by the AIGB with Gate 4'
+    evidence: dashboards; S7.8; AIGB record
+  return_path: change gate on drift, standards change, or request
+change_gate:
+  id: CG
+  triggers:
+  - drift definition fires (S2.8)
+  - change request
+  - standards-watch item lands (S4.7)
+  - size rule trips (§9.4)
+  steps:
+  - Spec delta in M/changes/<name> with predicted fix and predicted risk
+  - Regression and adversarial boundary suites pass on the new configuration
+  - Spoke owner approval; Model Risk (ARO) approval for model, prompt, judge, estimator, ordering, confidentiality, or freshness changes; Responsible-AI Lead (RAIL) approval for S7 changes and for the fairness sub-suite's groups, metric or tolerance
+  - Archive: deltas fold into specs/; set version advances; verdict recorded at next iteration
+  - Proportionality worksheet re-run
+  - Responsible AI tier re-screened and any RAI §5.7 re-review trigger recorded (RAI §4.2 rule 2)
+  returns_to: W5 for code or behavior changes; W7 for configuration-only changes within RUN-* bounds
+assembling_agent:
+  posture: propose-only
+  form: Lite (S3 promoted — writes to a change branch)
+  autonomy: consultant
+  runtime: Claude Code under drdgreed/claude-harness, HARNESS_UNATTENDED=1
+  reads:
+  - source specifications
+  - Agentic PRD Standard v3
+  - Harness Specification v1.0
+  - assembly kit
+  - prior sets
+  - registry
+  writes:
+  - a change branch in the governed repository
+  never:
+  - merge
+  - edit specs/ directly
+  - open pull requests (deferred delta)
+  - read connectors (deferred delta)
+  - touch any system of record
+  telemetry: every run emits HRN-06 ledgers and HRN-07 spans; the produced set's H0 records the HARNESS_TRACE_ID
+  packaging: assembly playbook as a Skill (HRN-08) distributed via HRN-09
+  gate_0: run before first production use — tier minimal; GAI risks confabulation and information integrity; no impact assessment

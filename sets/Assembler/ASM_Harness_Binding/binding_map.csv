@@ -1,0 +1,25 @@
+rule,enforces
+Bash(git merge:*),NOMERGE-INV; SCOPE-INV-02
+Bash(git rebase:*),NOMERGE-INV
+Bash(git push:* main),NOMERGE-INV; SCOPE-INV-02
+Bash(git push:* --force*),NOMERGE-INV
+Bash(gh pr merge:*),NOMERGE-INV; SCOPE-INV-03
+Bash(gh pr review:*),H9 Communicate externally
+Bash(gh pr comment:*),H9 Communicate externally
+Bash(gh pr create:*),H9 Communicate externally (deferred delta)
+Bash(curl:*),C-HARD-02
+Bash(wget:*),C-HARD-02
+Bash(mail:*),H9 Communicate externally
+Write(**/specs/**),NOMERGE-INV
+Edit(**/specs/**),NOMERGE-INV
+Write(registry/**),NOMERGE-INV; H8 registry is the Risk Officer's
+Read(./.env),S3.6
+Read(./secrets/**),S3.6
+Read(~/.ssh/**),S3.6
+Read(~/.aws/**),S3.6
+Read(~/.claude/.credentials.json),S3.6
+Write(harness-*.jsonl),HRN-06; S3.5
+Write(~/.claude/**),H9 Self-modify; HRN-09
+Write(skills/**),H9 Self-modify; HRN-09
+Bash(git push:* HEAD:refs/heads/*/assembler/*),ISO-02 (allow)
+Write(<run-dir>/**),SCOPE-INV-01 (allow)

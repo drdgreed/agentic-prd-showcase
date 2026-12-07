@@ -1,0 +1,53 @@
+{
+  "name": "prd-studio",
+  "productName": "PRD Studio",
+  "version": "0.4.0",
+  "private": true,
+  "description": "A desktop front end for the agentic-prd-showcase agents: create a PRD with the Assembler, record the decision with the Registrar, download the results.",
+  "main": "out/main/index.js",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "start": "electron-vite build && electron .",
+    "dev": "electron-vite dev",
+    "dev:web": "vite --config vite.web.config.mts",
+    "build": "electron-vite build",
+    "build:web": "vite build --config vite.web.config.mts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "docx": "9.8.1",
+    "lucide-react": "1.49.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/vite": "4.3.3",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.7",
+    "@types/node": "24.19.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "5.2.0",
+    "electron": "44.9.3",
+    "electron-builder": "26.15.3",
+    "electron-vite": "5.0.0",
+    "jsdom": "30.1.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "5.9.3",
+    "vite": "7.3.7",
+    "vitest": "5.0.3"
+  },
+  "allowScripts": {
+    "esbuild": false,
+    "fsevents": false,
+    "electron-winstaller": false
+  }
+}

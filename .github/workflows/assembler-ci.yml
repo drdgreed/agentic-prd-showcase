@@ -1,0 +1,31 @@
+name: agentic-governance-ci
+on:
+  pull_request:
+  push:
+    branches: ['**/assembler/**', main]
+jobs:
+  suites-and-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - run: pip install pyyaml python-docx
+      - name: Adversarial suites (parallel)
+        run: bash skills/assembler/tests/run_all.sh
+      - name: Registrar suite
+        run: python3 registrar/tests/test_registrar_adversarial.py
+      - name: Registrar chain verify (SEC-04)
+        run: python3 registrar/scripts/registrar.py verify --store registry
+      - name: Gates on every set
+        run: |
+          for d in sets/*/; do python3 skills/assembler/scripts/gates.py "$d" --report "/tmp/$(basename $d)_gates.json" || exit 1; done
+      - name: Concordance lint
+        run: python3 concordance/lint_concordance.py concordance/concordance.yaml standards/*.md workflow/Agentic_Delivery_Workflow_v*.md
+      - name: Workflow document is generated (no hand edits)
+        run: |
+          cd workflow && python3 generate.py && git diff --exit-code -- 'Agentic_Delivery_Workflow_v*.md' || (echo 'regenerate the Workflow from workflow.yaml' && exit 1)
+  branch-protection-note:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Protect main; require this workflow; the Assembler pushes only <product>/assembler/<run-id>; the Registrar appends only under registry/ and sets/*/H0 gate sections."

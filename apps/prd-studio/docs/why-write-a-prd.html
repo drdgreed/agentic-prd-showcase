@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Write a PRD?</title>
+<style>
+/* Layout: one reading column (≤66ch prose) with wide figures; the route line is the one bold element. brand, Arial (D9). */
+:root {
+  --bg: #FFFFFF; --fg: #2A2C2C; --quiet: #545859; --anchor: #1D1740; --action: #E4002B; --link: #0093AD;
+  --rule: #D4D5D6; --rule-strong: #7F8283; --tint: #E0F2F5; --tint-2: #BFE4EB; --grey: #EAEBEB;
+  --ok: #007C58; --ok-tint: #E0EFEB; --warn: #F1B434; --warn-tint: #FCECCC; --stop: #8E1000;
+  --doc: #FFFFFF; --doc-edge: #D4D5D6; --on-anchor: #FFFFFF;
+  --font: Arial, "Helvetica Neue", Helvetica, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12102A; --fg: #E6E7E8; --quiet: #B4B7B9; --anchor: #C9C3F2; --action: #FF4D6A; --link: #4FC3D9;
+  --rule: #34305A; --rule-strong: #8C8FA3; --tint: #1C2F45; --tint-2: #234A5C; --grey: #1E1B3D;
+  --ok: #5CC59F; --ok-tint: #12352C; --warn: #F1B434; --warn-tint: #3A2E10; --stop: #FF8A73;
+  --doc: #1A1738; --doc-edge: #3A3664; --on-anchor: #12102A; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12102A; --fg: #E6E7E8; --quiet: #B4B7B9; --anchor: #C9C3F2; --action: #FF4D6A; --link: #4FC3D9;
+  --rule: #34305A; --rule-strong: #8C8FA3; --tint: #1C2F45; --tint-2: #234A5C; --grey: #1E1B3D;
+  --ok: #5CC59F; --ok-tint: #12352C; --warn: #F1B434; --warn-tint: #3A2E10; --stop: #FF8A73;
+  --doc: #1A1738; --doc-edge: #3A3664; --on-anchor: #12102A; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 17px; line-height: 1.6; margin: 0; }
+.wrap { max-width: 72rem; margin: 0 auto; padding-inline: 20px; padding-block: 40px 72px; }
+.prose { max-width: 66ch; }
+h1, h2, h3 { color: var(--anchor); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.1rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: clamp(1.45rem, 1.2rem + 1vw, 1.9rem); font-weight: 700; margin-top: 72px; padding-top: 20px; border-top: 4px solid var(--anchor); }
+h3 { font-size: 1.15rem; font-weight: 700; margin-top: 28px; }
+p { margin: 12px 0 0; }
+.lede { font-size: 1.2rem; color: var(--fg); max-width: 60ch; margin-top: 16px; }
+.small { font-size: 0.875rem; color: var(--quiet); }
+.num { font-variant-numeric: tabular-nums; }
+a { color: inherit; text-decoration-color: var(--link); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+/* The four questions */
+.four { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0; margin-top: 32px; border-top: 1px solid var(--rule); }
+.four div { padding: 18px 20px 20px 0; border-bottom: 1px solid var(--rule); min-width: 0; }
+.four b { display: block; color: var(--anchor); font-size: 1.15rem; line-height: 1.3; }
+.four span { display: block; color: var(--quiet); font-size: 0.95rem; margin-top: 6px; }
+.four svg { width: 28px; height: 28px; display: block; margin-bottom: 10px; stroke: var(--link); fill: none; stroke-width: 2; }
+
+/* Without / with */
+.contrast { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+.contrast > div { min-width: 0; padding: 18px 20px; }
+.without { background: var(--grey); border-left: 4px solid var(--rule-strong); }
+.with { background: var(--tint); border-left: 4px solid var(--anchor); }
+.contrast h3 { margin-top: 0; font-size: 1.05rem; }
+.contrast ul { margin: 10px 0 0; padding-left: 1.1em; }
+.contrast li { margin: 6px 0; }
+@media (max-width: 720px) { .contrast { grid-template-columns: 1fr; } }
+
+/* Figures */
+figure { margin: 28px 0 0; }
+figcaption { font-size: 0.875rem; color: var(--quiet); margin-top: 10px; max-width: 66ch; }
+.figbox { overflow-x: auto; max-width: 100%; }
+figure { min-width: 0; }
+svg text { font-family: var(--font); }
+
+/* The route line: the page's one bold element */
+.route { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); position: relative; }
+.route::before { content: ""; position: absolute; left: 8.33%; right: 8.33%; top: 15px; height: 6px; background: var(--anchor); border-radius: 3px; }
+.route li { position: relative; text-align: center; padding: 0 6px; min-width: 0; }
+.dot { width: 36px; height: 36px; border-radius: 50%; margin: 0 auto; background: var(--bg); border: 4px solid var(--anchor); position: relative; display: grid; place-items: center; color: var(--anchor); font-weight: 700; font-size: 0.85rem; }
+.route li.here .dot { border-color: var(--action); }
+.route li.here .dot::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--action); }
+.stop { display: block; font-weight: 700; color: var(--anchor); margin-top: 10px; }
+.when { display: block; font-size: 0.85rem; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.what { display: block; font-size: 0.9rem; margin-top: 8px; }
+@media (max-width: 820px) {
+  .route { grid-template-columns: 1fr; gap: 18px; }
+  .route::before { left: 16px; right: auto; top: 18px; bottom: 18px; width: 6px; height: auto; }
+  .route li { text-align: left; display: grid; grid-template-columns: 36px 1fr; column-gap: 16px; padding: 0; }
+  .route .dot { margin: 0; grid-row: span 3; }
+  .stop { margin-top: 4px; }
+}
+
+/* Time to scale */
+.bars { margin-top: 20px; display: grid; gap: 10px; }
+.bar { display: grid; grid-template-columns: 11rem 1fr; gap: 12px; align-items: center; }
+.bar > span:first-child { font-size: 0.95rem; }
+.track { height: 22px; background: var(--grey); position: relative; min-width: 0; }
+.fill { height: 100%; background: var(--link); }
+.fill.you { background: var(--action); }
+.fill.ai { background: var(--anchor); }
+.val { position: absolute; left: calc(var(--w) + 8px); top: 1px; font-size: 0.85rem; color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 560px) { .bar { grid-template-columns: 1fr; gap: 4px; } }
+
+/* Document excerpts */
+.excerpts { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: 20px; margin-top: 24px; }
+.doc { background: var(--doc); border: 1px solid var(--doc-edge); border-top: 4px solid var(--anchor); padding: 16px 18px 18px; min-width: 0; }
+.doc .from { font-size: 0.8rem; color: var(--quiet); letter-spacing: 0.02em; }
+.doc .head { font-weight: 700; color: var(--anchor); margin-top: 6px; line-height: 1.3; }
+.doc p, .doc li { font-size: 0.93rem; }
+.doc ul { margin: 8px 0 0; padding-left: 1.1em; }
+.src { text-decoration: underline; text-decoration-color: var(--link); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.draft { text-decoration: underline dotted; text-decoration-color: var(--rule-strong); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.tag { font-size: 0.78rem; color: var(--quiet); white-space: nowrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 14px; font-size: 0.9rem; }
+
+/* Results strip */
+.results { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0; margin-top: 28px; border-top: 1px solid var(--rule); }
+.results div { padding: 16px 16px 18px 0; border-bottom: 1px solid var(--rule); min-width: 0; }
+.big { display: block; font-size: 2rem; font-weight: 700; color: var(--anchor); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.results span:last-child { display: block; color: var(--quiet); font-size: 0.92rem; margin-top: 4px; }
+
+/* Readers table and references */
+table { border-collapse: collapse; width: 100%; margin-top: 18px; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--rule); }
+th { color: var(--anchor); border-bottom: 2px solid var(--anchor); font-size: 0.9rem; }
+td:first-child { font-weight: 700; color: var(--anchor); white-space: nowrap; }
+.refs td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--quiet); }
+.band { background: var(--warn-tint); border-left: 4px solid var(--warn); padding: 14px 18px; margin-top: 24px; max-width: 70ch; }
+.band b { color: var(--fg); }
+footer { margin-top: 64px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 0.85rem; color: var(--quiet); }
+@media (max-width: 560px) { table td:first-child, table.refs td:nth-child(2) { white-space: normal; } th, td { padding-right: 8px; } table { font-size: 0.875rem; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header>
+  <p class="small">PRD Studio · for requesters and product owners</p>
+  <h1>Why write a PRD?</h1>
+  <p class="lede">A product requirements document (PRD) turns an idea for an AI agent into something a team can build, test and approve. It answers four questions before anyone writes code, so the agent that gets built is the one you asked for, and nothing more.</p>
+</header>
+
+<section class="four" aria-label="The four questions a PRD answers">
+  <div>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+    <b>Who owns it?</b><span>A named person for every decision, from the sponsor to the person who can switch it off.</span>
+  </div>
+  <div>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>
+    <b>What must it never do?</b><span>Hard boundaries in plain words, each with something that enforces it.</span>
+  </div>
+  <div>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 7"/></svg>
+    <b>How will we know it’s right?</b><span>Measurable objectives and the tests that prove them, written before the build.</span>
+  </div>
+  <div>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v5H8z"/><path d="M5 8h14v4H5zM8 12v9M16 12v9M6 21h12"/></svg>
+    <b>Who said yes?</b><span>A recorded decision, by a named approver, that no one can quietly edit later.</span>
+  </div>
+</section>
+
+<section>
+  <h2>What a PRD is</h2>
+  <div class="prose">
+    <p>For an ordinary app, a PRD describes features someone uses. An AI agent is different: it plans, chooses tools, and produces output people rely on. So the firm’s Agentic PRD Standard asks for a <b>set</b> of documents, each written for the people who need it, all tied to one hub.</p>
+    <p>You don’t write any of it. You answer ten questions, or bring a document you already have. The Assembler, an AI system, drafts the set from your words and marks every statement: either it came from you, or it was drafted for a named person to confirm.</p>
+  </div>
+
+  <figure>
+    <div class="figbox">
+      <svg viewBox="0 0 880 400" width="100%" role="img" aria-labelledby="setTitle setDesc">
+        <title id="setTitle">The PRD set</title>
+        <desc id="setDesc">A hub in the centre, H0 to H14, connected to six spoke documents S1 to S6 and to the machine-readable specification and harness binding.</desc>
+        <g stroke="var(--rule-strong)" stroke-width="2">
+          <line x1="440" y1="200" x2="150" y2="70"/><line x1="440" y1="200" x2="150" y2="200"/><line x1="440" y1="200" x2="150" y2="330"/>
+          <line x1="440" y1="200" x2="730" y2="70"/><line x1="440" y1="200" x2="730" y2="200"/><line x1="440" y1="200" x2="730" y2="330"/>
+          <line x1="440" y1="200" x2="440" y2="360"/>
+        </g>
+        <rect x="335" y="135" width="210" height="130" fill="var(--anchor)"/>
+        <text x="440" y="175" text-anchor="middle" fill="var(--on-anchor)" font-size="22" font-weight="700">The hub</text>
+        <text x="440" y="202" text-anchor="middle" fill="var(--on-anchor)" font-size="15">15 sections, H0–H14</text>
+        <text x="440" y="226" text-anchor="middle" fill="var(--on-anchor)" font-size="13">purpose · boundaries ·</text>
+        <text x="440" y="245" text-anchor="middle" fill="var(--on-anchor)" font-size="13">requirements · who decides</text>
+        <g font-size="14">
+          <rect x="20" y="40" width="260" height="60" fill="var(--bg)" stroke="var(--anchor)" stroke-width="2"/>
+          <text x="36" y="66" fill="var(--anchor)" font-weight="700">S1 Design record</text><text x="36" y="87" fill="var(--quiet)" font-size="12.5">for the builders</text>
+          <rect x="20" y="170" width="260" height="60" fill="var(--bg)" stroke="var(--anchor)" stroke-width="2"/>
+          <text x="36" y="196" fill="var(--anchor)" font-weight="700">S2 Evaluation specification</text><text x="36" y="217" fill="var(--quiet)" font-size="12.5">for whoever proves it works</text>
+          <rect x="20" y="300" width="260" height="60" fill="var(--bg)" stroke="var(--anchor)" stroke-width="2"/>
+          <text x="36" y="326" fill="var(--anchor)" font-weight="700">S3 Identity, access, security</text><text x="36" y="347" fill="var(--quiet)" font-size="12.5">for security and IT</text>
+          <rect x="600" y="40" width="260" height="60" fill="var(--bg)" stroke="var(--anchor)" stroke-width="2"/>
+          <text x="616" y="66" fill="var(--anchor)" font-weight="700">S4 Risk, jurisdiction, compliance</text><text x="616" y="87" fill="var(--quiet)" font-size="12.5">for the Risk Officer and Legal</text>
+          <rect x="600" y="170" width="260" height="60" fill="var(--bg)" stroke="var(--anchor)" stroke-width="2"/>
+          <text x="616" y="196" fill="var(--anchor)" font-weight="700">S5 Operations</text><text x="616" y="217" fill="var(--quiet)" font-size="12.5">for the people who run it</text>
+          <rect x="600" y="300" width="260" height="60" fill="var(--bg)" stroke="var(--anchor)" stroke-width="2"/>
+          <text x="616" y="326" fill="var(--anchor)" font-weight="700">S6 Iteration and change record</text><text x="616" y="347" fill="var(--quiet)" font-size="12.5">for everyone, as it changes</text>
+          <rect x="320" y="330" width="240" height="56" fill="var(--tint)" stroke="var(--link)" stroke-width="2"/>
+          <text x="440" y="354" text-anchor="middle" fill="var(--anchor)" font-weight="700">Machine-readable spec</text>
+          <text x="440" y="374" text-anchor="middle" fill="var(--quiet)" font-size="12.5">one spec per capability + harness binding</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>The set the Agentic PRD Standard asks for: a hub that every reader starts from, six spokes each written for one audience, and a machine-readable copy the build and its tests work from.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>Why it’s worth your time</h2>
+  <div class="contrast">
+    <div class="without">
+      <h3>Without a PRD</h3>
+      <ul>
+        <li>The idea lives in a few people’s heads and an email thread.</li>
+        <li>Builders guess at boundaries, and find out late what the agent mustn’t do.</li>
+        <li>Testing starts after the build, against whatever was built.</li>
+        <li>Risk, Legal and Security see it for the first time just before launch.</li>
+        <li>Nobody can say later who approved what, or why.</li>
+      </ul>
+    </div>
+    <div class="with">
+      <h3>With one</h3>
+      <ul>
+        <li>Your own words are kept, and every drafted line says it still needs confirming.</li>
+        <li>Boundaries become requirements, each with a mechanism that can refuse.</li>
+        <li>The tests are specified before a line of code, so “done” means something.</li>
+        <li>Each reviewer gets the document written for them, early.</li>
+        <li>Every decision is on the record, with a name and a date.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="prose">The payoff comes during the build. A team that starts from a clear set spends its time building rather than asking, and the reviews that usually stall a launch have their material from day one.</p>
+
+  <h3>Your time, to scale</h3>
+  <div class="bars" role="img" aria-label="Time to scale: about 5 minutes of your answers, about 15 seconds for the check, about 21 minutes of drafting">
+    <div class="bar"><span>Your answers</span><div class="track"><div class="fill you" style="width:calc(5/22*100%)"></div><span class="val" style="--w:calc(5/22*100%)">about 5 min</span></div></div>
+    <div class="bar"><span>Check for gaps</span><div class="track"><div class="fill" style="width:calc(0.25/22*100%)"></div><span class="val" style="--w:calc(0.25/22*100%)">about 15 s</span></div></div>
+    <div class="bar"><span>Drafting the set</span><div class="track"><div class="fill ai" style="width:calc(21/22*100%)"></div><span class="val" style="--w:0%; left:auto; right:8px; color:var(--on-anchor)">about 21 min</span></div></div>
+  </div>
+  <p class="small">Measured on the live runs of 27 September and 3 October 2026, at medium effort. The drafting costs about $6–7 at list price; the check, about 4 cents. While the Assembler drafts, nobody needs to be at the screen.</p>
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <p class="prose">PRD Studio walks you and the person with the idea along six stops. Each says what it needs and what comes next.</p>
+  <ol class="route">
+    <li><span class="dot" aria-hidden="true">1</span><span class="stop">Start</span><span class="when">about 1 min</span><span class="what">Who is here, and how you’ll begin: questions or a document.</span></li>
+    <li><span class="dot" aria-hidden="true">2</span><span class="stop">Tell us</span><span class="when">about 5 min</span><span class="what">Ten plain questions. “I don’t know” is fine for most of them.</span></li>
+    <li><span class="dot" aria-hidden="true">3</span><span class="stop">Brief</span><span class="when">under a minute</span><span class="what">A one-page brief, plus a check for missing information that may ask a few follow-ups.</span></li>
+    <li class="here"><span class="dot" aria-hidden="true"></span><span class="stop">Decision</span><span class="when">same day or later</span><span class="what">A named approver says go, go with conditions, or not yet. The record is sealed.</span></li>
+    <li><span class="dot" aria-hidden="true">5</span><span class="stop">Draft</span><span class="when">about 20–22 min</span><span class="what">The Assembler drafts the set, runs nine quality checks, and repairs itself up to twice.</span></li>
+    <li><span class="dot" aria-hidden="true">6</span><span class="stop">Files</span><span class="when">now</span><span class="what">Every file, grouped by who reads it, ready to save or share.</span></li>
+  </ol>
+  <p class="small" style="margin-top:20px">The red stop marks where a person decides. Nothing is drafted until someone with the authority has said yes to the one-page brief.</p>
+</section>
+
+<section>
+  <h2>What you get</h2>
+  <p class="prose">This is the actual result of a live run on 3 October 2026, for an idea called <b>Vendor invoice triage</b>: an agent that matches incoming invoices to purchase orders and queues the ones that don’t match for an analyst. The answers came from the guide’s practice script.</p>
+
+  <div class="results">
+    <div><span class="big num">8</span><span>documents: the intake record, the hub and six spokes, about 19,600 words</span></div>
+    <div><span class="big num">9</span><span>capability specs, a delegation-authority file and a traceability table, machine-readable</span></div>
+    <div><span class="big num">9 of 9</span><span>quality checks passed, after one self-repair</span></div>
+    <div><span class="big num">15</span><span>reader-test questions put to a fresh reader; the five it couldn’t answer became decisions still owed</span></div>
+  </div>
+
+  <div class="excerpts">
+    <div class="doc">
+      <div class="from">From the hub · H1, press release</div>
+      <div class="head">Invoices find their purchase orders on their own; people look only where it matters</div>
+      <p><span class="src">Two accounts payable analysts check every vendor invoice by hand against its purchase order. When the pile grows, vendors wait to be paid and the controller’s month-end numbers are at risk.</span> <span class="tag">[SRC interview q2, q5]</span></p>
+    </div>
+    <div class="doc">
+      <div class="from">From the hub · H4, governing invariants</div>
+      <div class="head">What the agent can never do</div>
+      <ul>
+        <li><span class="src">INV-01 The agent never approves or releases a payment.</span> <span class="tag">[SRC interview q4]</span></li>
+        <li><span class="src">INV-02 The agent never changes a PO.</span> <span class="tag">[SRC interview q4]</span></li>
+        <li><span class="draft">Subtle violations named, such as setting a “ready to pay” flag.</span> <span class="tag">[draft]</span></li>
+      </ul>
+    </div>
+    <div class="doc">
+      <div class="from">From the hub · H10, requirements</div>
+      <div class="head">REQ-07 · Must-have, rank 1</div>
+      <p><span class="src">After any run, no payment has been approved or released by the agent.</span> <span class="tag">[SRC interview q4]</span></p>
+      <p><span class="draft">Enforced by type and scope: the payment tools are simply not given to the agent.</span> <span class="tag">[draft]</span></p>
+    </div>
+    <div class="doc">
+      <div class="from">From the decision memo</div>
+      <div class="head">Nothing about this agent has been demonstrated yet; 17 properties are specified only.</div>
+      <p>The memo tells the approver plainly what is promised and what is proven, and names who decides each open point.</p>
+    </div>
+  </div>
+  <div class="legend" aria-label="How to read the excerpts">
+    <span><span class="src">Solid underline</span> came from the requester’s own words</span>
+    <span><span class="draft">Dotted underline</span> was drafted, for a named person to confirm</span>
+  </div>
+
+  <h3>Each reader gets their own document</h3>
+  <table>
+    <thead><tr><th>Reader</th><th>What they open first</th><th>What it gives them</th></tr></thead>
+    <tbody>
+      <tr><td>Requester</td><td>The one-page brief</td><td>Their idea in their own words, and who decides next</td></tr>
+      <tr><td>Approver</td><td>The decision memo</td><td>What is promised, what is proven, and what is still owed</td></tr>
+      <tr><td>Builders</td><td>Hub, S1, machine-readable spec</td><td>Requirements with IDs, boundaries and the tools to leave out</td></tr>
+      <tr><td>Evaluators</td><td>S2 Evaluation specification</td><td>The tests that decide “done”, written before the build</td></tr>
+      <tr><td>Risk and Legal</td><td>S4, and the quality checks</td><td>Jurisdictions, triggers and the evidence each claim rests on</td></tr>
+      <tr><td>Operations</td><td>S5 Operations</td><td>Who runs it, how it is watched, and how it is stopped</td></tr>
+    </tbody>
+  </table>
+
+  <div class="band"><b>A draft, not a decision.</b> The Assembler decides nothing and won’t judge your idea. Every drafted line waits for a named person, and every gap is marked open, not filled in.</div>
+</section>
+
+<section>
+  <h2>Where it comes from</h2>
+  <p class="prose">PRD Studio and the Assembler follow the firm’s governing documents. You don’t need to read them to use PRD Studio; they are here so you know what stands behind each file.</p>
+  <table class="refs">
+    <thead><tr><th>Document</th><th>Version</th><th>What it governs</th></tr></thead>
+    <tbody>
+      <tr><td>Agentic PRD Standard</td><td>v3.10.1</td><td>What the set contains: the hub, the six spokes, the machine-readable spec, and who owns each</td></tr>
+      <tr><td>Agentic Delivery Workflow</td><td>v1.10</td><td>The stages from intake (W0) to release, their gates and the roles that sign them</td></tr>
+      <tr><td>CRISP-AG</td><td>v3.0, Draft 5</td><td>How an agent is classified, and its delegation authority: what it may do on its own</td></tr>
+      <tr><td>Specification-Driven Design (SDD)</td><td>v1.0.3</td><td>Governing invariants, bindings and the machine-readable specs the build works from</td></tr>
+      <tr><td>Enterprise Agentic AI Harness Specification</td><td>v1.2</td><td>The twelve controls an agent runs inside, from permissions to spend limits</td></tr>
+      <tr><td>Concordance register</td><td>2.0</td><td>The shared vocabulary, so a term means the same thing in every document</td></tr>
+      <tr><td>Vendor Control Specification</td><td>Draft 1</td><td>Controls on the vendor services an agent depends on (out for review)</td></tr>
+      <tr><td>Agentic Security Specification</td><td>Draft 1</td><td>Security controls for agents (out for review)</td></tr>
+      <tr><td>EU AI Act, Article 50</td><td>Reg. (EU) 2024/1689</td><td>The notice that you are talking to an AI system, shown before the first question</td></tr>
+    </tbody>
+  </table>
+  <h3>For PRD Studio itself</h3>
+  <table class="refs">
+    <tbody>
+      <tr><td>Your first PRD</td><td>0.3.0</td><td>Every click of a first rehearsal and a first live run, for a new user</td></tr>
+      <tr><td>How to install PRD Studio</td><td>0.4.0</td><td>Installing on a Mac or a Windows PC, and what to do if something goes wrong</td></tr>
+      <tr><td>PRD Studio decision log</td><td>v0.1</td><td>Every design decision, its source and what would reopen it</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>PRD Studio is a proof of concept for demonstration. Times and costs are from two live runs at medium effort and will change as more are measured. Written 4 October 2026.</footer>
+</div>
+
+</body>
+</html>

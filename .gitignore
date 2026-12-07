@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+runs/
+*.jpg
+.DS_Store
+node_modules/
+apps/**/out/
+apps/**/dist/

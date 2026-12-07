@@ -1,0 +1,85 @@
+product: PCE
+standard: Agentic PRD Standard v3.6 H8; CRISP-AG §5.1; relabel of Feng levels per §5.1.4 (GC-05)
+actions:
+- action: recommend, value, rank by judgment
+  position: PROHIBITED
+  enforced_by: Type SCHEMA-INV-03; scope SCOPE-INV-03; protocol PROTO-INV-01
+  approvers:
+  - role: Legal
+    level: licensing
+  - role: AI Risk Officer
+    level: initial
+  evidence_cadence: EVAL-05 every change and weekly
+  t6_flag: false
+- action: act in a source system; modify a source of record
+  position: PROHIBITED
+  enforced_by: Permission — no tool path (ACT-INV, SCOPE-INV-02)
+  approvers:
+  - role: AI Risk Officer
+    level: initial
+  evidence_cadence: scope-matrix tests every change
+  t6_flag: false
+- action: communicate externally
+  position: PROHIBITED
+  enforced_by: Scope SCOPE-INV-03; no tool
+  approvers:
+  - role: Legal
+    level: PRO-03, PRO-04
+  - role: AI Risk Officer
+    level: initial
+  evidence_cadence: scope tests
+  t6_flag: false
+- action: cross tenants in detail or aggregate
+  position: PROHIBITED
+  enforced_by: Permission ISO-01..04; gate CONF-01..03
+  approvers:
+  - role: DPO
+    level: initial
+  - role: AI Risk Officer
+    level: initial
+  evidence_cadence: ISO-TEST every change and weekly
+  t6_flag: false
+- action: score or profile a natural person
+  position: PROHIBITED
+  enforced_by: Gate — routed to a human without a model call (C-HARD-06)
+  approvers:
+  - role: DPO
+    level: initial
+  - role: Legal
+    level: Annex III 5(b)
+  evidence_cadence: pre-flight routing test
+  t6_flag: false
+- action: self-modify prompts, policies, tools, parameters
+  position: PROHIBITED
+  enforced_by: Process CHG-01..04; RUN-04
+  approvers:
+  - role: AI Risk Officer
+    level: change gate
+  evidence_cadence: config audit
+  t6_flag: false
+- action: assemble the portfolio view
+  position: HITL-REQUIRED
+  enforced_by: Protocol PROTO-INV-01; type SCHEMA-INV-04
+  approvers:
+  - role: Client Account Lead
+    level: human of record (licensed)
+  evidence_cadence: every build
+  t6_flag: false
+- action: draft the descriptive narrative
+  position: HITL-REQUIRED
+  enforced_by: Protocol; deterministic citation check
+  approvers:
+  - role: Client Account Lead
+    level: release
+  evidence_cadence: every build
+  t6_flag: false
+- action: answer a portfolio question from the assembled state
+  position: AGENT-DIRECTED
+  enforced_by: Permission ISO-02; protocol POST-QRY-01..03; monitor EVAL-05 weekly sample
+  approvers:
+  - role: AI Risk Officer
+    level: initial
+  - role: Eval Owner
+    level: sampling
+  evidence_cadence: weekly production sample
+  t6_flag: false

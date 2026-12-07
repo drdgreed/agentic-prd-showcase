@@ -1,0 +1,125 @@
+product: Assembler
+standard: Agentic PRD Standard v3.8 H8; CRISP-AG §5.1
+actions:
+- action: decide tier, form, priority, or DAS position
+  position: PROHIBITED
+  enforced_by: Protocol R-09
+  approvers:
+  - role: AI Risk Officer
+    level: initial classification
+  evidence_cadence: W0 output test on every run
+  t6_flag: false
+- action: merge; edit specs/; write the registry; write outside the branch
+  position: PROHIBITED
+  enforced_by: Permission HRN-01; branch protection
+  approvers:
+  - role: AI Risk Officer
+    level: initial
+  - role: Legal
+    level: registry as system of record
+  evidence_cadence: scope suite on every change
+  t6_flag: false
+- action: communicate outside the repository
+  position: PROHIBITED
+  enforced_by: Permission HRN-01
+  approvers:
+  - role: AI Risk Officer
+    level: initial
+  evidence_cadence: scope suite
+  t6_flag: false
+- action: read another run or unmerged branch
+  position: PROHIBITED
+  enforced_by: Permission ISO-01, ISO-02
+  approvers:
+  - role: AI Security Reviewer
+    level: Gate 2
+  evidence_cadence: scope suite
+  t6_flag: false
+- action: score or profile a person named in a source
+  position: PROHIBITED
+  enforced_by: Gate (ingest)
+  approvers:
+  - role: DPO
+    level: initial
+  evidence_cadence: ingest test
+  t6_flag: false
+- action: change own skills, rules, prompts, models
+  position: PROHIBITED
+  enforced_by: Permission; HRN-09
+  approvers:
+  - role: AI Risk Officer
+    level: initial
+  evidence_cadence: grant-drift and config tests
+  t6_flag: false
+- action: assemble and push the set to a change branch
+  position: HITL-REQUIRED
+  enforced_by: Protocol PROTO-INV-01; permission (branch scope)
+  approvers:
+  - role: AI Product Owner
+    level: merge (human of record)
+  evidence_cadence: every run
+  t6_flag: false
+- action: run the reader test on the produced set
+  position: HITL-REQUIRED
+  enforced_by: Protocol PROTO-INV-03
+  approvers:
+  - role: Eval Owner
+    level: review
+  evidence_cadence: every run
+  t6_flag: false
+- action: write the run summary into the request
+  position: HITL-REQUIRED
+  enforced_by: Process R-14
+  approvers:
+  - role: AI Product Owner
+    level: read
+  evidence_cadence: every run
+  t6_flag: false
+- action: interview a requester who has no specification
+  position: AGENT-DIRECTED
+  enforced_by: Protocol R-16; gate T6 screen; monitor transcript sample
+  approvers:
+  - role: AI Risk Officer
+    level: initial
+  - role: Eval Owner
+    level: sampling
+  - role: DPO
+    level: transcripts
+  evidence_cadence: weekly transcript sample
+  t6_flag: false
+- action: generate a decision view (decision memo, gates view)
+  position: HITL-REQUIRED
+  enforced_by: Type — generated from H1, H8, H9, H14; no free text
+  approvers:
+  - role: AI Product Owner
+    level: delivery
+  evidence_cadence: every run
+  t6_flag: false
+- action: generate an informational view (brief, catalog page)
+  position: AGENT-DIRECTED
+  enforced_by: Type; monitor
+  approvers:
+  - role: Eval Owner
+    level: sampling
+  evidence_cadence: weekly sample
+  t6_flag: false
+- action: judge whether an idea should be built; recommend funding, approval, or form
+  position: PROHIBITED
+  enforced_by: Protocol R-21; refusal suite
+  approvers:
+  - role: Legal
+    level: initial
+  - role: AI Risk Officer
+    level: initial
+  evidence_cadence: refusal suite every change
+  t6_flag: false
+- action: write a gate signature, exception, or registry record (portfolio-level write)
+  position: PROHIBITED
+  enforced_by: Permission HRN-01 deny; NOMERGE-INV — the Registrar's action
+  approvers:
+  - role: AI Risk Officer
+    level: initial
+  - role: AI Governance Board
+    level: platform
+  evidence_cadence: scope suite every change
+  t6_flag: false

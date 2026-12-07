@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- PRD Studio app icon. The route line — the app's one bold element (design record §6–7, D7) — under two
+       faint lines of a page: a PRD on its way. Reversed on Indigo: the done stop filled white, "You are here"
+       Red in a white ring, the next stop an open ring on the line still to travel. Not the logo, which is
+       never recreated; the icon uses palette colours only. -->
+  <defs>
+    <clipPath id="body"><rect x="100" y="100" width="824" height="824" rx="185" ry="185"/></clipPath>
+  </defs>
+  <g clip-path="url(#body)">
+    <rect x="100" y="100" width="824" height="824" fill="#1D1740"/>
+    <!-- the page -->
+    <rect x="236" y="300" width="552" height="44" rx="22" fill="#FFFFFF" fill-opacity="0.22"/>
+    <rect x="236" y="384" width="392" height="44" rx="22" fill="#FFFFFF" fill-opacity="0.22"/>
+    <!-- the route: still to travel, thin -->
+    <line x1="512" y1="632" x2="772" y2="632" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="18" stroke-linecap="round"/>
+    <!-- travelled, heavy -->
+    <line x1="252" y1="632" x2="512" y2="632" stroke="#FFFFFF" stroke-width="50" stroke-linecap="round"/>
+    <circle cx="252" cy="632" r="66" fill="#FFFFFF"/>
+    <circle cx="772" cy="632" r="56" fill="#1D1740" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="20"/>
+    <!-- you are here -->
+    <circle cx="512" cy="632" r="120" fill="#FFFFFF"/>
+    <circle cx="512" cy="632" r="80" fill="#E4002B"/>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+# Pinned model identifiers per stage (CHG-01 pattern) — set by the Architect at Gate 2. Placeholders until then.
+W0: model-pinned-at-gate-2
+W1: model-pinned-at-gate-2
+W2: model-pinned-at-gate-2
+W3: model-pinned-at-gate-2
+W4: model-pinned-at-gate-2
+reader: reviewer-model-pinned-at-gate-2
+# The sufficiency review (sufficiency.py review): one isolated call that reads the intake material against
+# ../rubric/sufficiency.yaml and only raises follow-up questions; it decides nothing. Pinned on its own key, at the
+# effort below when one is set (the AI Product Owner's decision, 2026-10-02: Sonnet 5.5).
+review: claude-sonnet-5-5
+# Optional: one effort level for every stage, repair and the reader test (claude --effort). Without it, Claude Code's
+# own setting on the machine that runs the Assembler applies. Allowed: low, medium, high, xhigh, max.
+# effort: medium

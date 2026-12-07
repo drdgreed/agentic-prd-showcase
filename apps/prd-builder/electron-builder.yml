@@ -1,0 +1,100 @@
+# PRD Builder's installers: a .dmg for Mac (Apple silicon and Intel) and a per-user installer for Windows x64.
+# electron-builder (EX-03 (f)); decisions D33–D37. Built and checked by .github/workflows/prd-builder-package.yml.
+# Before a build: npm run build, and node scripts/fetch_python.mjs for each target (the bundled Python, D34).
+appId: com.drdavidreed.prdbuilder
+productName: PRD Builder
+copyright: © 2026 David Reed
+publish: null
+directories:
+  output: dist
+  buildResources: build
+
+# The app itself, in app.asar: the built main process, preloads and screens. The main process bundles the one
+# package it needs at run time (docx, electron.vite.config.mts), so no node_modules ship.
+files:
+  - out/**/*
+  - package.json
+  - '!node_modules/**/*'
+asar: true
+# No native Node modules (EX-03 (e)3), so nothing to rebuild for Electron.
+npmRebuild: false
+
+# Beside app.asar, in Resources: the bundled Python, and a mirror of exactly the repository files the sidecar and the
+# agents read at run time, at their repository paths, so service/paths.py finds the repository root as before
+# (Resources/repo). Nothing here is written to when the app runs (-B, PYTHONDONTWRITEBYTECODE).
+extraResources:
+  - from: build/python-${platform}-${arch}/python
+    to: python
+  - from: service
+    to: repo/apps/prd-builder/service
+    filter: ['**/*', '!tests/**', '!**/__pycache__/**', '!**/*.pyc', '!**/README.md', '!rehearsal/build_fixture.py', '!rehearsal/authored_w0_packet.md']
+  - from: fixtures/replay
+    to: repo/apps/prd-builder/fixtures/replay
+  # The Assembler: the orchestrator and every script it runs (push_branch.py is left out: the app never pushes, D11),
+  # the stage instructions and the templates the stage runner inlines into each prompt; sufficiency.py, the information
+  # threshold and its review, with the review's rubric (change sufficiency-threshold).
+  - from: ../../skills/assembler/scripts
+    to: repo/skills/assembler/scripts
+    filter: [orchestrator.py, stage_runner.py, ingest.py, interview.py, gates.py, views.py, reader_test.py, sufficiency.py]
+  - from: ../../skills/assembler/rubric
+    to: repo/skills/assembler/rubric
+  - from: ../../skills/assembler/stages
+    to: repo/skills/assembler/stages
+  - from: ../../skills/assembler/templates
+    to: repo/skills/assembler/templates
+  # The Assembler's boundaries (what it must never do), which every stage and repair bundle opens with. Without them
+  # the Assembler calls no model, so a draft, live or rehearsal, stops before its first stage (change boundaries-path).
+  - from: ../../sets/Assembler/ASM_M/AGENTS.md
+    to: repo/sets/Assembler/ASM_M/AGENTS.md
+  - from: ../../registrar/scripts/registrar.py
+    to: repo/registrar/scripts/registrar.py
+  - from: ../../workflow/workflow.yaml
+    to: repo/workflow/workflow.yaml
+
+# Checked against the running app in CI (e2e/packaged.spec.ts). runAsNode off: the helper is Python, not Electron as
+# Node. The screens load from app://, never file://, so file:// keeps no extra privileges either.
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+
+mac:
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+  icon: build/icon.icns
+  category: public.app-category.productivity
+  # Unsigned for now (D35), but ad-hoc signed ("-"): macOS on Apple silicon will not run an arm64 binary with no
+  # signature at all. No hardened runtime and no notarization without a Developer ID.
+  identity: '-'
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  notarize: false
+dmg:
+  # ${version} here and below is package.json's, the one place the version is set; the app's own version on macOS and
+  # Windows is too, and the packaging workflow checks both (D59; README, Releases and Contributor notes).
+  artifactName: PRD-Builder-${version}-mac-${arch}.${ext}
+  title: PRD Builder ${version}
+  writeUpdateInfo: false
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.ico
+nsis:
+  # One click, for this user only: %LOCALAPPDATA%\Programs\prd-builder (the package name, electron-builder's rule
+  # for a per-user install), no administrator rights asked.
+  oneClick: true
+  perMachine: false
+  artifactName: PRD-Builder-${version}-win-${arch}.${ext}
+  shortcutName: PRD Builder
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  differentialPackage: false

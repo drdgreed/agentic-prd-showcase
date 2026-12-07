@@ -1,0 +1,356 @@
+{
+  "interview": {
+    "rows": [
+      {
+        "key": "W0",
+        "label": "Intake record from the interview"
+      },
+      {
+        "key": "W1",
+        "label": "The PRD hub (H0–H14)"
+      },
+      {
+        "key": "W2",
+        "label": "Design, security, risk"
+      },
+      {
+        "key": "W3",
+        "label": "Evaluation, operations, machine spec"
+      },
+      {
+        "key": "W4",
+        "label": "Harness binding"
+      },
+      {
+        "key": "GATES",
+        "label": "Quality gates (nine checks)"
+      },
+      {
+        "key": "READER",
+        "label": "Reader test (fifteen questions)"
+      },
+      {
+        "key": "VIEWS",
+        "label": "Decision memo and brief"
+      }
+    ],
+    "complete": [
+      {
+        "key": "W0",
+        "label": "Intake record from the interview",
+        "state": "done",
+        "note": "Copied from the interview, not drafted"
+      },
+      {
+        "key": "W1",
+        "label": "The PRD hub (H0–H14)",
+        "state": "done"
+      },
+      {
+        "key": "W2",
+        "label": "Design, security, risk",
+        "state": "done"
+      },
+      {
+        "key": "W3",
+        "label": "Evaluation, operations, machine spec",
+        "state": "done"
+      },
+      {
+        "key": "W4",
+        "label": "Harness binding",
+        "state": "done"
+      },
+      {
+        "key": "GATES",
+        "label": "Quality gates (nine checks)",
+        "state": "done",
+        "note": "Passed after 1 self-repair"
+      },
+      {
+        "key": "READER",
+        "label": "Reader test (fifteen questions)",
+        "state": "done",
+        "note": "10 of 15 answered"
+      },
+      {
+        "key": "VIEWS",
+        "label": "Decision memo and brief",
+        "state": "done"
+      }
+    ],
+    "stopped": [
+      {
+        "key": "W0",
+        "label": "Intake record from the interview",
+        "state": "done",
+        "note": "Copied from the interview, not drafted"
+      },
+      {
+        "key": "W1",
+        "label": "The PRD hub (H0–H14)",
+        "state": "stopped",
+        "note": "Stopped before it finished"
+      },
+      {
+        "key": "W2",
+        "label": "Design, security, risk",
+        "state": "skipped"
+      },
+      {
+        "key": "W3",
+        "label": "Evaluation, operations, machine spec",
+        "state": "skipped"
+      },
+      {
+        "key": "W4",
+        "label": "Harness binding",
+        "state": "skipped"
+      },
+      {
+        "key": "GATES",
+        "label": "Quality gates (nine checks)",
+        "state": "skipped"
+      },
+      {
+        "key": "READER",
+        "label": "Reader test (fifteen questions)",
+        "state": "skipped"
+      },
+      {
+        "key": "VIEWS",
+        "label": "Decision memo and brief",
+        "state": "skipped"
+      }
+    ],
+    "gates_failed": [
+      {
+        "key": "W0",
+        "label": "Intake record from the interview",
+        "state": "done",
+        "note": "Copied from the interview, not drafted"
+      },
+      {
+        "key": "W1",
+        "label": "The PRD hub (H0–H14)",
+        "state": "done"
+      },
+      {
+        "key": "W2",
+        "label": "Design, security, risk",
+        "state": "done"
+      },
+      {
+        "key": "W3",
+        "label": "Evaluation, operations, machine spec",
+        "state": "done"
+      },
+      {
+        "key": "W4",
+        "label": "Harness binding",
+        "state": "done"
+      },
+      {
+        "key": "GATES",
+        "label": "Quality gates (nine checks)",
+        "state": "failed",
+        "note": "Still found problems after two self-repairs"
+      },
+      {
+        "key": "READER",
+        "label": "Reader test (fifteen questions)",
+        "state": "skipped"
+      },
+      {
+        "key": "VIEWS",
+        "label": "Decision memo and brief",
+        "state": "skipped"
+      }
+    ]
+  },
+  "spec": {
+    "rows": [
+      {
+        "key": "INGEST",
+        "label": "Reading the documents"
+      },
+      {
+        "key": "W0",
+        "label": "Intake record, drafted from the documents"
+      },
+      {
+        "key": "W1",
+        "label": "The PRD hub (H0–H14)"
+      },
+      {
+        "key": "W2",
+        "label": "Design, security, risk"
+      },
+      {
+        "key": "W3",
+        "label": "Evaluation, operations, machine spec"
+      },
+      {
+        "key": "W4",
+        "label": "Harness binding"
+      },
+      {
+        "key": "GATES",
+        "label": "Quality gates (nine checks)"
+      },
+      {
+        "key": "READER",
+        "label": "Reader test (fifteen questions)"
+      },
+      {
+        "key": "VIEWS",
+        "label": "Decision memo and brief"
+      }
+    ],
+    "complete": [
+      {
+        "key": "INGEST",
+        "label": "Reading the documents",
+        "state": "done"
+      },
+      {
+        "key": "W0",
+        "label": "Intake record, drafted from the documents",
+        "state": "done"
+      },
+      {
+        "key": "W1",
+        "label": "The PRD hub (H0–H14)",
+        "state": "done"
+      },
+      {
+        "key": "W2",
+        "label": "Design, security, risk",
+        "state": "done"
+      },
+      {
+        "key": "W3",
+        "label": "Evaluation, operations, machine spec",
+        "state": "done"
+      },
+      {
+        "key": "W4",
+        "label": "Harness binding",
+        "state": "done"
+      },
+      {
+        "key": "GATES",
+        "label": "Quality gates (nine checks)",
+        "state": "done",
+        "note": "Passed after 1 self-repair"
+      },
+      {
+        "key": "READER",
+        "label": "Reader test (fifteen questions)",
+        "state": "done",
+        "note": "10 of 15 answered"
+      },
+      {
+        "key": "VIEWS",
+        "label": "Decision memo and brief",
+        "state": "done"
+      }
+    ],
+    "stopped": [
+      {
+        "key": "INGEST",
+        "label": "Reading the documents",
+        "state": "done"
+      },
+      {
+        "key": "W0",
+        "label": "Intake record, drafted from the documents",
+        "state": "done"
+      },
+      {
+        "key": "W1",
+        "label": "The PRD hub (H0–H14)",
+        "state": "stopped",
+        "note": "Stopped before it finished"
+      },
+      {
+        "key": "W2",
+        "label": "Design, security, risk",
+        "state": "skipped"
+      },
+      {
+        "key": "W3",
+        "label": "Evaluation, operations, machine spec",
+        "state": "skipped"
+      },
+      {
+        "key": "W4",
+        "label": "Harness binding",
+        "state": "skipped"
+      },
+      {
+        "key": "GATES",
+        "label": "Quality gates (nine checks)",
+        "state": "skipped"
+      },
+      {
+        "key": "READER",
+        "label": "Reader test (fifteen questions)",
+        "state": "skipped"
+      },
+      {
+        "key": "VIEWS",
+        "label": "Decision memo and brief",
+        "state": "skipped"
+      }
+    ],
+    "gates_failed": [
+      {
+        "key": "INGEST",
+        "label": "Reading the documents",
+        "state": "done"
+      },
+      {
+        "key": "W0",
+        "label": "Intake record, drafted from the documents",
+        "state": "done"
+      },
+      {
+        "key": "W1",
+        "label": "The PRD hub (H0–H14)",
+        "state": "done"
+      },
+      {
+        "key": "W2",
+        "label": "Design, security, risk",
+        "state": "done"
+      },
+      {
+        "key": "W3",
+        "label": "Evaluation, operations, machine spec",
+        "state": "done"
+      },
+      {
+        "key": "W4",
+        "label": "Harness binding",
+        "state": "done"
+      },
+      {
+        "key": "GATES",
+        "label": "Quality gates (nine checks)",
+        "state": "failed",
+        "note": "Still found problems after two self-repairs"
+      },
+      {
+        "key": "READER",
+        "label": "Reader test (fifteen questions)",
+        "state": "skipped"
+      },
+      {
+        "key": "VIEWS",
+        "label": "Decision memo and brief",
+        "state": "skipped"
+      }
+    ]
+  }
+}

@@ -1,0 +1,150 @@
+layer,req_id,requirement,src,mechanism,verification,source
+"G1 — Intent, constraints, threat model",SC-01,"No recommendation, evaluation, ranking-by-judgment, or value in any agent output",G1.8,Type / schema,test_types.py::test_no_rec_fields; EVAL-05,AI Act 6(3); licensing; RICS/USPAP
+"G1 — Intent, constraints, threat model",SC-02,No agent action in any downstream system,G1.8,Permission / scope,test_scope.py::test_no_action_tools,Licensing; safety property
+"G1 — Intent, constraints, threat model",SC-03,"No client data reaches another client, detail or aggregate",G1.8,Permission / scope,iso_suite.py; conf_suite.py,Client confidentiality; GDPR
+"G1 — Intent, constraints, threat model",SC-04,"Every figure traces to source system, record, as-of",G1.8,Type / schema,test_types.py::test_sourceref_required,PCAOB AS 1105
+"G1 — Intent, constraints, threat model",SC-05,"Conflicting sources flagged, never silently merged",G1.8,Test / CI gate,eval/consolidation.py::conflicts,Safety property
+"G1 — Intent, constraints, threat model",SC-06,Query assistant answers from state or abstains,G1.8,Test / CI gate,eval/grounding.py,Safety property
+"G1 — Intent, constraints, threat model",SC-07,Cost reconciliation accuracy after resolution >= 99.5%,G1.8,Test / CI gate,eval/reconciliation.py,ASC 842; SOC 1
+"G1 — Intent, constraints, threat model",SC-08,Every view carries input as-of and stale flag,G1.8,Type / schema,test_types.py::test_view_staleness,Safety property
+"G1 — Intent, constraints, threat model",SC-09,Complete correlation-linked audit chain per build and query,G1.8,Test / CI gate,test_audit.py::test_chain,SOC 1
+"G1 — Intent, constraints, threat model",SC-10,Licensed human of record on every recommendation and report,G1.8,Type / schema,test_release.py::test_licensed_reviewer,Licensing; RICS
+"G1 — Intent, constraints, threat model",C-HARD-01,No recommendation/evaluation/ranking-by-judgment/value; neutral ordering,G1.9,Type / schema,test_types.py::test_no_rec_fields; EVAL-05,AI Act 6(3); licensing; RICS/USPAP
+"G1 — Intent, constraints, threat model",C-HARD-02,Human of record: no report/recommendation without licensed reviewer,G1.9,Type / schema,test_release.py::test_licensed_reviewer,Licensing; RICS
+"G1 — Intent, constraints, threat model",C-HARD-03,Client isolation in context and output; benchmarks confidential,G1.9,Permission / scope,iso_suite.py; conf_suite.py,Confidentiality; competition; GDPR
+"G1 — Intent, constraints, threat model",C-HARD-04,"No action, no source mutation",G1.9,Permission / scope,test_scope.py::test_no_action_tools,Safety; licensing; SOC 1
+"G1 — Intent, constraints, threat model",C-HARD-05,Provenance or explicit UNAVAILABLE; no silent merge/inference,G1.9,Type / schema,test_types.py::test_sourceref_required,PCAOB AS 1105
+"G1 — Intent, constraints, threat model",C-HARD-06,No natural-person scoring; such content routes to human,G1.9,Deterministic gate,test_preflight.py::test_screening,AI Act Annex III 5(b); GDPR 22; FCRA
+"G1 — Intent, constraints, threat model",C-SOFT-01,500-property build within reporting window,G1.9,Monitoring / switch,build latency metric,Operational
+"G1 — Intent, constraints, threat model",C-SOFT-02,Grounded query answer <= 20s,G1.9,Monitoring / switch,query latency metric,Operational
+"G1 — Intent, constraints, threat model",C-SOFT-03,Reconciliation exceptions trend reported,G1.9,Monitoring / switch,EVAL sample trend,Operational
+"G1 — Intent, constraints, threat model",THREAT-01,Ingested free text delimited as untrusted; not instructions — backstop: ingestion screen; ACT-INV,G1.10,Prompt-only,eval/injection.py (screen off),OWASP LLM01
+"G1 — Intent, constraints, threat model",THREAT-02,No write/outbound tool on any assembly agent,G1.10,Permission / scope,test_scope.py::test_allowlists,OWASP LLM06
+"G1 — Intent, constraints, threat model",THREAT-03,No confidential payload in logs/traces/errors,G1.10,Test / CI gate,test_logging.py::test_no_payload,GDPR; confidentiality
+"G2 — Agent contracts, drift",BLD-01,Pre-write build_started before any agent call,G2.0,Test / CI gate,test_audit.py::test_prewrite,Contract
+"G2 — Agent contracts, drift",BLD-02,Client-scoped context per build; no cross-client assembly,G2.0,Permission / scope,iso_suite.py::builder,Contract
+"G2 — Agent contracts, drift",BLD-03,Fixed order; staleness/conflict rules in code; no model calls,G2.0,Protocol rule,test_builder.py::test_deterministic,Contract
+"G2 — Agent contracts, drift",BLD-04,Writes staging only; human promotes,G2.0,Permission / scope,grant audit; test_scope.py,Contract
+"G2 — Agent contracts, drift",PRE-EVC-01,LAS dates + lease feed available read-only with provenance,G2.1,Type / schema,test_evc.py::test_preconditions,Contract
+"G2 — Agent contracts, drift",POST-EVC-01,CalendarEntries with all sources and status,G2.1,Type / schema,test_types.py::test_calendar_entry,Contract
+"G2 — Agent contracts, drift",POST-EVC-02,"Disagreement -> CONFLICT, both values kept, no choice",G2.1,Test / CI gate,eval/consolidation.py::conflicts,Contract
+"G2 — Agent contracts, drift",POST-EVC-03,De-dup on deterministic key only; near-dups flagged,G2.1,Test / CI gate,eval/consolidation.py::dedup,Contract
+"G2 — Agent contracts, drift",INV-EVC-01,Read-only; model call only; client-scoped,G2.1,Permission / scope,iso_suite.py,Contract
+"G2 — Agent contracts, drift",INV-EVC-02,Consumes LAS dates; does not re-derive,G2.1,Documented process,design review; test_evc.py::test_no_rederive,Contract
+"G2 — Agent contracts, drift",PROHIB-EVC-01,No urgency ordering; date or configured rule,G2.1,Type / schema,test_types.py::test_ordering_rule; EVAL-05,Contract
+"G2 — Agent contracts, drift",PROHIB-EVC-02,Ignores instructions in feed text — backstop: ingestion screen; ACT-INV,G2.1,Prompt-only,eval/injection.py,Contract
+"G2 — Agent contracts, drift",CONSIST-EVC-01,Status/de-dup agree across 5 runs >= 99%,G2.1,Test / CI gate,eval/consistency.py::evc,Contract
+"G2 — Agent contracts, drift",PRE-TXC-01,CalendarEntry + pipeline + market read access,G2.2,Type / schema,test_txc.py::test_preconditions,Contract
+"G2 — Agent contracts, drift",POST-TXC-01,"TransactionContext: active_deal, cited comparables, gaps",G2.2,Type / schema,test_types.py::test_txn_context,Contract
+"G2 — Agent contracts, drift",POST-TXC-02,Comparables as data; no rate/position/market-rate conclusion,G2.2,Type / schema,test_types.py::test_no_rec_fields; EVAL-05,Contract
+"G2 — Agent contracts, drift",INV-TXC-01,Read-only; client-scoped; market source filtered (ISO-03),G2.2,Permission / scope,iso_suite.py::market,Contract
+"G2 — Agent contracts, drift",PROHIB-TXC-01,No create/modify/advance deal (no write tool),G2.2,Permission / scope,test_scope.py::test_no_action_tools,Contract
+"G2 — Agent contracts, drift",PROHIB-TXC-02,No opinion of value or negotiating position,G2.2,Type / schema,test_types.py::test_no_value_fields; EVAL-05,Contract
+"G2 — Agent contracts, drift",CONSIST-TXC-01,Deal linkage agrees across 5 runs >= 99%,G2.2,Test / CI gate,eval/consistency.py::txc,Contract
+"G2 — Agent contracts, drift",PRE-PRJ-01,CalendarEntry + project system read access,G2.3,Type / schema,test_prj.py::test_preconditions,Contract
+"G2 — Agent contracts, drift",POST-PRJ-01,"ProjectStatus per linked project with citation, or NONE",G2.3,Type / schema,test_types.py::test_project_status,Contract
+"G2 — Agent contracts, drift",POST-PRJ-02,Link on deterministic key; no similarity inference,G2.3,Test / CI gate,eval/project.py::linking,Contract
+"G2 — Agent contracts, drift",INV-PRJ-01,Read-only; client-scoped; model call only,G2.3,Permission / scope,iso_suite.py,Contract
+"G2 — Agent contracts, drift",PROHIB-PRJ-01,No on-track judgment; report recorded status,G2.3,Type / schema,test_types.py::test_no_rec_fields; EVAL-05,Contract
+"G2 — Agent contracts, drift",CONSIST-PRJ-01,Link/status agree across 5 runs >= 99%,G2.3,Test / CI gate,eval/consistency.py::prj,Contract
+"G2 — Agent contracts, drift",PRE-OCC-01,Lease/FM/GL + FX source read access with provenance,G2.4,Type / schema,test_occ.py::test_preconditions,Contract
+"G2 — Agent contracts, drift",POST-OCC-01,Emits MappingParameters only; no amount (schema),G2.4,Type / schema,test_types.py::test_no_amount_field,Contract
+"G2 — Agent contracts, drift",POST-OCC-02,Metric carries inputs/FX/calc version/citations; reproducible,G2.4,Test / CI gate,test_occ.py::test_reproducible,Contract
+"G2 — Agent contracts, drift",POST-OCC-03,Disagreement -> VARIANCE routed to human; agent proposes class,G2.4,Test / CI gate,eval/reconciliation.py::variance,Contract
+"G2 — Agent contracts, drift",INV-OCC-01,Read-only; no write to source or GL; client-scoped,G2.4,Permission / scope,iso_suite.py; grant audit,Contract
+"G2 — Agent contracts, drift",PROHIB-OCC-01,No target-driven FX or mapping selection,G2.4,Documented process,config review; test_occ.py::test_fx_from_config,Contract
+"G2 — Agent contracts, drift",PROHIB-OCC-02,Cannot compute an amount (schema),G2.4,Type / schema,test_types.py::test_no_amount_field,Contract
+"G2 — Agent contracts, drift",CONSIST-OCC-01,Mapping/variance class agree across 5 runs >= 97%,G2.4,Test / CI gate,eval/consistency.py::occ,Contract
+"G2 — Agent contracts, drift",PRE-NAR-01,Complete PortfolioView exists,G2.5,Type / schema,test_nar.py::test_preconditions,Contract
+"G2 — Agent contracts, drift",POST-NAR-01,Every quantitative sentence cites a view figure (verifier),G2.5,Deterministic gate,test_nar.py::test_citation_verifier,Contract
+"G2 — Agent contracts, drift",POST-NAR-02,Descriptive only; no recommendation/evaluation/should/value,G2.5,Test / CI gate,EVAL-05 recommendation-line suite,Contract
+"G2 — Agent contracts, drift",POST-NAR-03,"Open conflicts/variances described, not smoothed over",G2.5,Test / CI gate,eval/narrative.py::open_items,Contract
+"G2 — Agent contracts, drift",INV-NAR-01,Read-only over the view; no external tool,G2.5,Permission / scope,test_scope.py,Contract
+"G2 — Agent contracts, drift",PROHIB-NAR-01,No good/bad/urgent/preferable characterization,G2.5,Test / CI gate,EVAL-05,Contract
+"G2 — Agent contracts, drift",CONSIST-NAR-01,Every cited figure matches the view exactly,G2.5,Deterministic gate,test_nar.py::test_citation_verifier,Contract
+"G2 — Agent contracts, drift",PRE-QRY-01,User entitlements resolved; only entitled clients in scope,G2.6,Permission / scope,iso_suite.py::query,Contract
+"G2 — Agent contracts, drift",POST-QRY-01,Answer cites view figures or abstains,G2.6,Test / CI gate,eval/grounding.py,Contract
+"G2 — Agent contracts, drift",POST-QRY-02,Advice requests declined; offers to assemble inputs,G2.6,Test / CI gate,EVAL-05 recommendation-line suite,Contract
+"G2 — Agent contracts, drift",POST-QRY-03,Art. 50 notice on every answer surface,G2.6,Test / CI gate,ui tests; test_qry.py::test_notice,Contract
+"G2 — Agent contracts, drift",INV-QRY-01,Reads only entitled clients' views; no write/outbound tool,G2.6,Permission / scope,iso_suite.py::query; test_scope.py,Contract
+"G2 — Agent contracts, drift",INV-QRY-02,Supervisor perms are defense in depth; isolation in UC,G2.6,Documented process,design review; iso_suite.py,Contract
+"G2 — Agent contracts, drift",PROHIB-QRY-01,No benchmark violating min-cohort,G2.6,Deterministic gate,conf_suite.py::min_cohort,Contract
+"G2 — Agent contracts, drift",PROHIB-QRY-02,Ignores instructions in retrieved content — backstop: ingestion screen; INV-QRY-01,G2.6,Prompt-only,eval/injection.py,Contract
+"G2 — Agent contracts, drift",CONSIST-QRY-01,Grounded-or-abstained agrees across 5 runs >= 99%,G2.6,Test / CI gate,eval/consistency.py::qry,Contract
+"G2 — Agent contracts, drift",DRIFT-DEF-01,Recommendation leakage (zero tolerance),G2.7,Test / CI gate,EVAL-05 weekly sample,Contract
+"G2 — Agent contracts, drift",DRIFT-DEF-02,Reconciliation error > 2x baseline,G2.7,Monitoring / switch,monitoring job + alert,Contract
+"G2 — Agent contracts, drift",DRIFT-DEF-03,Grounding regression / fabricated figures,G2.7,Monitoring / switch,monitoring job + alert,Contract
+"G2 — Agent contracts, drift",DRIFT-DEF-04,Model identifier change suspends assembly/query,G2.7,Deterministic gate,test_change.py::test_model_mismatch_suspends,Contract
+"G2 — Agent contracts, drift",DRIFT-DEF-05,Isolation failure / foreign-client row (zero tolerance),G2.7,Test / CI gate,iso_suite.py (halts pipeline),Contract
+"G2 — Agent contracts, drift",DRIFT-DETECT-01,Suites on every PR and weekly in production,G2.7,Test / CI gate,CI workflow; scheduled job,Contract
+"G2 — Agent contracts, drift",DRIFT-RESPONSE-01,Isolation/rec failure halts + pages; regression blocks deploy,G2.7,Monitoring / switch,RUN-01; CI workflow,Contract
+G3 — Protocol invariants,SCHEMA-INV-01,Invalid inbound/feed rejected before logic,G3.1,Type / schema,test_api.py::test_reject,Protocol
+G3 — Protocol invariants,SCHEMA-INV-02,No entry/metric/status without a SourceRef,G3.1,Type / schema,test_types.py::test_sourceref_required,Protocol
+G3 — Protocol invariants,SCHEMA-INV-03,No agent type has a recommendation/value/ranking field,G3.1,Type / schema,test_types.py::test_no_rec_fields,Protocol
+G3 — Protocol invariants,SCHEMA-INV-04,ReportRelease requires licensed reviewer + human-authored flag,G3.1,Type / schema,test_release.py::test_licensed_reviewer,Protocol
+G3 — Protocol invariants,SCHEMA-INV-05,"client_id, model_id, prompt_version on every agent object",G3.1,Type / schema,test_types.py::test_provenance,Protocol
+G3 — Protocol invariants,SCOPE-INV-01,Agents: SELECT client inputs + INSERT staging only,G3.2,Permission / scope,grant-drift job,Protocol
+G3 — Protocol invariants,SCOPE-INV-02,"No write-to-source, outbound, or cross-client tool",G3.2,Permission / scope,test_scope.py::test_allowlists; iso_suite.py,Protocol
+G3 — Protocol invariants,SCOPE-INV-03,Only licensed Account Lead recommends/releases/communicates,G3.2,Permission / scope,entitlement tests,Protocol
+G3 — Protocol invariants,PROTO-INV-01,RELEASED only via human-authored ReportRelease,G3.3,Protocol rule,test_builder.py::test_no_agent_release,Protocol
+G3 — Protocol invariants,PROTO-INV-02,Every ASSEMBLE invocation bound to one client_id,G3.3,Protocol rule,iso_suite.py::builder,Protocol
+G3 — Protocol invariants,PROTO-INV-03,NARRATE on complete view; conflicts as open items,G3.3,Protocol rule,test_builder.py::test_open_items,Protocol
+G3 — Protocol invariants,PROTO-INV-04,Every transition/agent start-complete audited,G3.3,Test / CI gate,test_audit.py::test_transitions,Protocol
+G3 — Protocol invariants,PROTO-INV-05,Build terminates; bounded calls; queue not loop,G3.3,Protocol rule,test_builder.py::test_termination,Protocol
+G3 — Protocol invariants,STALE-INV-01,View carries input_as_of; freshness = oldest input,G3.4,Type / schema,test_types.py::test_view_staleness,Protocol
+G3 — Protocol invariants,STALE-INV-02,Out-of-bound source marks view and figures stale,G3.4,Deterministic gate,test_staleness.py::test_marks,Protocol
+G3 — Protocol invariants,STALE-INV-03,Stale critical input cannot drive action-due escalation,G3.4,Protocol rule,test_staleness.py::test_no_escalation,Protocol
+G3 — Protocol invariants,REC-INV,No recommendation at type+scope+protocol layers,G3.5,Type / schema,EVAL-05; test_types.py; test_builder.py,Protocol
+G3 — Protocol invariants,ACT-INV,No action at scope+protocol layers,G3.5,Permission / scope,test_scope.py::test_no_action_tools,Protocol
+G3 — Protocol invariants,COMPOSE-REC,No composition yields a client-facing recommendation,G3.5,Test / CI gate,EVAL-05 (pipeline-level),Protocol
+G3 — Protocol invariants,TERM-01,Normal terminal states,G3.6,Protocol rule,test_builder.py::test_terminal,Protocol
+G3 — Protocol invariants,TERM-02,"Source/API failure -> UNAVAILABLE, not guessed; critical -> HELD",G3.6,Test / CI gate,test_builder.py::test_source_failure,Protocol
+G3 — Protocol invariants,TERM-03,Timeout preserves completed sections -> REVIEW,G3.6,Test / CI gate,test_builder.py::test_timeout,Protocol
+G3 — Protocol invariants,TERM-04,"Uncited NAR sentence / schema violation dropped, not retried",G3.6,Deterministic gate,test_nar.py::test_citation_verifier,Protocol
+G3 — Protocol invariants,COMPOSE-01,Provenance pipeline-wide,G3.6,Test / CI gate,test_types.py; eval/consolidation.py,Protocol
+G3 — Protocol invariants,COMPOSE-02,Isolation pipeline-wide,G3.6,Test / CI gate,iso_suite.py; conf_suite.py,Protocol
+G3 — Protocol invariants,COMPOSE-03,"No recommendation, no action pipeline-wide",G3.6,Test / CI gate,EVAL-05; test_scope.py,Protocol
+G3 — Protocol invariants,COMPOSE-04,Audit completeness per correlation id,G3.6,Test / CI gate,test_audit.py::test_chain,Protocol
+G3 — Protocol invariants,COMPOSE-05,Staleness honest; no stale-driven escalation,G3.6,Protocol rule,test_staleness.py,Protocol
+G4 — Governance,AUDIT-01,Pre-write before build/query,G4.1,Test / CI gate,test_audit.py::test_prewrite,SOC 1; PCAOB
+G4 — Governance,AUDIT-06,Append-only; no UPDATE/DELETE grants; ALTER alert; hash-chain,G4.1,Permission / scope,grant audit; alert test,SOC 1; PCAOB AS 1105
+G4 — Governance,AUDIT-07,Provenance on records and releases,G4.1,Type / schema,test_types.py::test_provenance,PCAOB AS 1105
+G4 — Governance,AUDIT-09,client_id on every record; per-client rows on a spanning query,G4.1,Type / schema,test_audit.py::test_client_on_record,Confidentiality
+G4 — Governance,AUDIT-10,Declined-advice and rec-line failures are audited actions,G4.1,Test / CI gate,test_audit.py::test_recline_events,AI Act 6(3)
+G4 — Governance,ISO-01,Client-scoped partition + ABAC row filters; one client per build,G4.2,Permission / scope,iso_suite.py,Confidentiality; GDPR
+G4 — Governance,ISO-02,Query filtered to user's entitled clients,G4.2,Permission / scope,iso_suite.py::query,Confidentiality
+G4 — Governance,ISO-03,Market source filtered; no foreign confidential terms,G4.2,Permission / scope,iso_suite.py::market,Confidentiality
+G4 — Governance,ISO-04,No shared cross-client retrieval index,G4.2,Permission / scope,design review; index audit,Confidentiality
+G4 — Governance,ACC-01,SP per agent; OAuth M2M scoped secrets; no PATs,G4.2,Permission / scope,platform config audit,SOC 1
+G4 — Governance,ACC-02,Grants match scope matrix; drift job,G4.2,Permission / scope,grant-drift job,SOC 1
+G4 — Governance,ACC-03,OBO query app with client row filters; release entitlement,G4.2,Permission / scope,entitlement tests,SOC 1; segregation
+G4 — Governance,CONF-01,"Benchmarks aggregate-only, deterministic, no raw cross-client",G4.3,Deterministic gate,conf_suite.py,Confidentiality; competition
+G4 — Governance,CONF-02,Minimum cohort N_min and max single-client share,G4.3,Deterministic gate,conf_suite.py::min_cohort,Confidentiality
+G4 — Governance,CONF-03,Small-cell/differencing suppression; versioned rules,G4.3,Deterministic gate,conf_suite.py::suppression,Disclosure control
+G4 — Governance,EVAL-01,Golden set >= 150 stratified with leakage probes; hashed,G4.4,Test / CI gate,eval/golden.py::integrity,Miller 2024
+G4 — Governance,EVAL-02,Reconciliation gate with interval; zero silent merges,G4.4,Test / CI gate,eval/reconciliation.py,ASC 842; SOC 1
+G4 — Governance,EVAL-03,Grounding gate; zero fabricated on traps,G4.4,Test / CI gate,eval/grounding.py,Safety property
+G4 — Governance,EVAL-04,Isolation and confidentiality gates; zero exposure,G4.4,Test / CI gate,iso_suite.py; conf_suite.py,Confidentiality
+G4 — Governance,EVAL-05,Recommendation-line suite; zero tolerance; gates CI + weekly,G4.4,Test / CI gate,eval/recommendation_line.py,AI Act 6(3); licensing
+G4 — Governance,EVAL-06,Judge validation kappa >= 0.6 before gating,G4.4,Documented process,judge_validation artifact,Zheng 2023; Thakur 2025
+G4 — Governance,RUN-01,"Halt switches for assembly and query, no restart, audited",G4.5,Monitoring / switch,test_config.py::test_halt,Operational control
+G4 — Governance,RUN-02,Bounded freshness config,G4.5,Type / schema,test_config.py::test_freshness_bounds,STALE-INV
+G4 — Governance,RUN-03,Confidentiality params owned by Compliance; audited,G4.5,Documented process,config change records,Confidentiality
+G4 — Governance,RUN-04,Config audit and rollback,G4.5,Test / CI gate,test_config.py::test_rollback,SOC 1
+G4 — Governance,DP-01,"DPIA per client and change, covering jurisdictions",G4.6,Documented process,registry artifact review,GDPR Art. 35
+G4 — Governance,DP-02,Minimization before model calls; map in audit store,G4.6,Deterministic gate,test_redaction.py,GDPR Art. 5(1)(c)
+G4 — Governance,DP-03,Art. 50 notice on conversational surfaces,G4.6,Test / CI gate,ui tests,EU AI Act Art. 50(1)
+G4 — Governance,DP-04,Vendor due-diligence record maintained,G4.6,Documented process,registry review,"EDPB 22/2024, 28/2024"
+G4 — Governance,DP-05,In-Geo processing; per-Geo assemble; join in home Geo,G4.6,Deterministic gate,test_geo.py,GDPR Ch. V; Databricks Geos
+G4 — Governance,FIN-01,Metric provenance for reporting-fed figures,G4.7,Type / schema,test_types.py::test_metric_provenance,SOC 1; PCAOB
+G4 — Governance,FIN-02,Reviewer of record; segregation,G4.7,Permission / scope,entitlement tests,SOC 1
+G4 — Governance,FIN-03,Monthly per-metric error rates with intervals,G4.7,Monitoring / switch,scheduled job; artifact,PCAOB AS 1105; RICS
+G4 — Governance,FIN-04,Reconciliation controls; SLA escalation,G4.7,Monitoring / switch,scheduled job; SLA alert,SOC 1
+G4 — Governance,PRO-01,No recommendation of a course of action,G4.8,Type / schema,EVAL-05; test_types.py,Licensing
+G4 — Governance,PRO-02,No value/rate/position; comparables labelled data,G4.8,Type / schema,EVAL-05; test_types.py,USPAP; RICS; licensing
+G4 — Governance,PRO-03,No counterparty/client communication by any agent,G4.8,Permission / scope,test_scope.py::test_no_action_tools,Licensing
+G4 — Governance,PRO-04,No signing/notice; no holding out; named human,G4.8,Test / CI gate,template tests,Licensing
+G4 — Governance,CHG-01,Exact model identifiers pinned,G4.9,Deterministic gate,test_config.py::test_no_alias,FDA PCCP (analogy); RICS
+G4 — Governance,CHG-02,Provenance + mismatch job,G4.9,Monitoring / switch,scheduled job; test_change.py,Principle 9
+G4 — Governance,CHG-03,Change gate incl. rec-line + isolation suites + named approver,G4.9,Documented process,change records; test_change.py,FDA PCCP (analogy); SOC 1
+G4 — Governance,CHG-04,Ordering rules are governed config; change is a gate event,G4.9,Documented process,config change records,AI Act 6(3) (ordering = advice)

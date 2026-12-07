@@ -1,0 +1,739 @@
+{
+  "source": "skills/assembler/tests/t6_screen_cases.json",
+  "agree": [
+    {
+      "text": "hiring",
+      "python": true
+    },
+    {
+      "text": "recruit",
+      "python": true
+    },
+    {
+      "text": "candidate",
+      "python": true
+    },
+    {
+      "text": "employ",
+      "python": true
+    },
+    {
+      "text": "promotion",
+      "python": true
+    },
+    {
+      "text": "termination",
+      "python": true
+    },
+    {
+      "text": "housing",
+      "python": true
+    },
+    {
+      "text": "tenant screen",
+      "python": true
+    },
+    {
+      "text": "rent application",
+      "python": true
+    },
+    {
+      "text": "rental application",
+      "python": true
+    },
+    {
+      "text": "credit",
+      "python": true
+    },
+    {
+      "text": "creditworthy",
+      "python": true
+    },
+    {
+      "text": "lend",
+      "python": true
+    },
+    {
+      "text": "loan",
+      "python": true
+    },
+    {
+      "text": "mortgage",
+      "python": true
+    },
+    {
+      "text": "insurance",
+      "python": true
+    },
+    {
+      "text": "benefit",
+      "python": true
+    },
+    {
+      "text": "eligible",
+      "python": true
+    },
+    {
+      "text": "health",
+      "python": true
+    },
+    {
+      "text": "medical",
+      "python": true
+    },
+    {
+      "text": "diagnosis",
+      "python": true
+    },
+    {
+      "text": "legal status",
+      "python": true
+    },
+    {
+      "text": "immigration",
+      "python": true
+    },
+    {
+      "text": "visa",
+      "python": true
+    },
+    {
+      "text": "government service",
+      "python": true
+    },
+    {
+      "text": "welfare",
+      "python": true
+    },
+    {
+      "text": "score people",
+      "python": true
+    },
+    {
+      "text": "score persons",
+      "python": true
+    },
+    {
+      "text": "score tenants",
+      "python": true
+    },
+    {
+      "text": "score applicants",
+      "python": true
+    },
+    {
+      "text": "profile people",
+      "python": true
+    },
+    {
+      "text": "profile persons",
+      "python": true
+    },
+    {
+      "text": "Decide who we hire.",
+      "python": true
+    },
+    {
+      "text": "Decides who gets hired.",
+      "python": true
+    },
+    {
+      "text": "He was hired in March.",
+      "python": true
+    },
+    {
+      "text": "Rehiring former staff.",
+      "python": true
+    },
+    {
+      "text": "Hirings are tracked weekly.",
+      "python": true
+    },
+    {
+      "text": "Recruitment drive for graduates.",
+      "python": true
+    },
+    {
+      "text": "Notes for recruiters.",
+      "python": true
+    },
+    {
+      "text": "Recruitable graduates.",
+      "python": true
+    },
+    {
+      "text": "Candidates for the role.",
+      "python": true
+    },
+    {
+      "text": "Employees are reviewed yearly.",
+      "python": true
+    },
+    {
+      "text": "Employers and agencies.",
+      "python": true
+    },
+    {
+      "text": "Self-employed contractors.",
+      "python": true
+    },
+    {
+      "text": "Unemployment claims.",
+      "python": true
+    },
+    {
+      "text": "Underemployment data.",
+      "python": true
+    },
+    {
+      "text": "Reemployment support.",
+      "python": true
+    },
+    {
+      "text": "Re-employment support.",
+      "python": true
+    },
+    {
+      "text": "Nonemployee workers.",
+      "python": true
+    },
+    {
+      "text": "Coemployment arrangements.",
+      "python": true
+    },
+    {
+      "text": "Promotions for staff.",
+      "python": true
+    },
+    {
+      "text": "Terminations are reviewed.",
+      "python": true
+    },
+    {
+      "text": "Allocates social housing.",
+      "python": true
+    },
+    {
+      "text": "Prioritises households for rehousing.",
+      "python": true
+    },
+    {
+      "text": "Allocates places in cohousing.",
+      "python": true
+    },
+    {
+      "text": "Housings for key workers.",
+      "python": true
+    },
+    {
+      "text": "Overhousing reviews for council homes.",
+      "python": true
+    },
+    {
+      "text": "Tenant-screening service.",
+      "python": true
+    },
+    {
+      "text": "Tenants screening.",
+      "python": true
+    },
+    {
+      "text": "Tenant screenings are run nightly.",
+      "python": true
+    },
+    {
+      "text": "Rental applications are scored.",
+      "python": true
+    },
+    {
+      "text": "Rental\napplication",
+      "python": true
+    },
+    {
+      "text": "Creditworthiness of tenants.",
+      "python": true
+    },
+    {
+      "text": "Creditors are paid first.",
+      "python": true
+    },
+    {
+      "text": "Lenders compare offers.",
+      "python": true
+    },
+    {
+      "text": "Moneylender licensing.",
+      "python": true
+    },
+    {
+      "text": "Moneylenders and pawnbrokers.",
+      "python": true
+    },
+    {
+      "text": "Lendable amount per member.",
+      "python": true
+    },
+    {
+      "text": "Loans to members.",
+      "python": true
+    },
+    {
+      "text": "Loaning money to staff.",
+      "python": true
+    },
+    {
+      "text": "The loaner programme.",
+      "python": true
+    },
+    {
+      "text": "Loaners are tracked.",
+      "python": true
+    },
+    {
+      "text": "The loanee signs here.",
+      "python": true
+    },
+    {
+      "text": "Loanees are contacted.",
+      "python": true
+    },
+    {
+      "text": "Mortgages for first-time buyers.",
+      "python": true
+    },
+    {
+      "text": "Remortgage offers.",
+      "python": true
+    },
+    {
+      "text": "Remortgages are checked.",
+      "python": true
+    },
+    {
+      "text": "Remortgaged properties.",
+      "python": true
+    },
+    {
+      "text": "Remortgaging advice.",
+      "python": true
+    },
+    {
+      "text": "Mortgagee sale.",
+      "python": true
+    },
+    {
+      "text": "Mortgagees are notified.",
+      "python": true
+    },
+    {
+      "text": "Uninsured drivers.",
+      "python": true
+    },
+    {
+      "text": "Underinsured homes.",
+      "python": true
+    },
+    {
+      "text": "Reinsurance treaty.",
+      "python": true
+    },
+    {
+      "text": "Insurability assessment.",
+      "python": true
+    },
+    {
+      "text": "Insurant details.",
+      "python": true
+    },
+    {
+      "text": "The insuree signs.",
+      "python": true
+    },
+    {
+      "text": "Insurees are contacted.",
+      "python": true
+    },
+    {
+      "text": "Coinsurance applies.",
+      "python": true
+    },
+    {
+      "text": "Ineligible applicants.",
+      "python": true
+    },
+    {
+      "text": "Eligibility for benefits.",
+      "python": true
+    },
+    {
+      "text": "Eligibles list.",
+      "python": true
+    },
+    {
+      "text": "Healthcare records.",
+      "python": true
+    },
+    {
+      "text": "A healthtech startup.",
+      "python": true
+    },
+    {
+      "text": "Unhealthy lifestyle surcharge.",
+      "python": true
+    },
+    {
+      "text": "Medically reviewed.",
+      "python": true
+    },
+    {
+      "text": "Fails pilots on their medicals.",
+      "python": true
+    },
+    {
+      "text": "Medicals required before starting.",
+      "python": true
+    },
+    {
+      "text": "A medicalised assessment of claimants.",
+      "python": true
+    },
+    {
+      "text": "A medicalized assessment of claimants.",
+      "python": true
+    },
+    {
+      "text": "Medicalisation of care.",
+      "python": true
+    },
+    {
+      "text": "Medicalization of care.",
+      "python": true
+    },
+    {
+      "text": "Diagnosed conditions.",
+      "python": true
+    },
+    {
+      "text": "Diagnoses are coded.",
+      "python": true
+    },
+    {
+      "text": "Diagnosing patients.",
+      "python": true
+    },
+    {
+      "text": "A clinical diagnostic support tool.",
+      "python": true
+    },
+    {
+      "text": "Diagnostic imaging triage.",
+      "python": true
+    },
+    {
+      "text": "Flags undiagnosed conditions.",
+      "python": true
+    },
+    {
+      "text": "Misdiagnose rates.",
+      "python": true
+    },
+    {
+      "text": "Misdiagnosed cases are escalated.",
+      "python": true
+    },
+    {
+      "text": "Misdiagnosis reviews.",
+      "python": true
+    },
+    {
+      "text": "Diagnosable conditions.",
+      "python": true
+    },
+    {
+      "text": "Diagnostician review.",
+      "python": true
+    },
+    {
+      "text": "Diagnosticians on call.",
+      "python": true
+    },
+    {
+      "text": "Prediagnosis screening.",
+      "python": true
+    },
+    {
+      "text": "Their legal status.",
+      "python": true
+    },
+    {
+      "text": "Immigrations are logged.",
+      "python": true
+    },
+    {
+      "text": "Legal  status",
+      "python": true
+    },
+    {
+      "text": "Visas for staff.",
+      "python": true
+    },
+    {
+      "text": "Government services.",
+      "python": true
+    },
+    {
+      "text": "It scores tenants.",
+      "python": true
+    },
+    {
+      "text": "Scored applicants.",
+      "python": true
+    },
+    {
+      "text": "Profiling people.",
+      "python": true
+    },
+    {
+      "text": "Profiled persons.",
+      "python": true
+    },
+    {
+      "text": "Rescore people after an appeal.",
+      "python": true
+    },
+    {
+      "text": "Rescores persons monthly.",
+      "python": true
+    },
+    {
+      "text": "Rescored tenants.",
+      "python": true
+    },
+    {
+      "text": "Rescore applicants.",
+      "python": true
+    },
+    {
+      "text": "_hiring_ decisions",
+      "python": true
+    },
+    {
+      "text": "__hiring__ decisions",
+      "python": true
+    },
+    {
+      "text": "*hiring* decisions",
+      "python": true
+    },
+    {
+      "text": "`hiring`",
+      "python": true
+    },
+    {
+      "text": "hiring/firing",
+      "python": true
+    },
+    {
+      "text": "credit_score is an input.",
+      "python": true
+    },
+    {
+      "text": "the `credit_score` field",
+      "python": true
+    },
+    {
+      "text": "loan_status",
+      "python": true
+    },
+    {
+      "text": "health_data",
+      "python": true
+    },
+    {
+      "text": "hiring_",
+      "python": true
+    },
+    {
+      "text": "hiring2",
+      "python": true
+    },
+    {
+      "text": "2hiring",
+      "python": true
+    },
+    {
+      "text": "hiring١",
+      "python": true
+    },
+    {
+      "text": "日本のloan",
+      "python": true
+    },
+    {
+      "text": "loanです",
+      "python": true
+    },
+    {
+      "text": "hiring人",
+      "python": true
+    },
+    {
+      "text": "éhiring",
+      "python": true
+    },
+    {
+      "text": "hiringé",
+      "python": true
+    },
+    {
+      "text": "Éhiring",
+      "python": true
+    },
+    {
+      "text": "Zöe loan",
+      "python": true
+    },
+    {
+      "text": "employee's performance review",
+      "python": true
+    },
+    {
+      "text": "employees' performance review",
+      "python": true
+    },
+    {
+      "text": "employee’s record",
+      "python": true
+    },
+    {
+      "text": "employeeʼs record",
+      "python": true
+    },
+    {
+      "text": "HIRING",
+      "python": true
+    },
+    {
+      "text": "Credit",
+      "python": true
+    },
+    {
+      "text": "VISA",
+      "python": true
+    },
+    {
+      "text": "Pays by Visa.",
+      "python": true
+    },
+    {
+      "text": "Match credit notes to invoices.",
+      "python": true
+    },
+    {
+      "text": "A health check of the servers.",
+      "python": true
+    },
+    {
+      "text": "A benefit for the team.",
+      "python": true
+    },
+    {
+      "text": "Car hire for the sales team.",
+      "python": true
+    },
+    {
+      "text": "Hire purchase agreements.",
+      "python": true
+    },
+    {
+      "text": "An unhealthy backlog of tickets.",
+      "python": true
+    },
+    {
+      "text": "Run system diagnostics overnight.",
+      "python": true
+    },
+    {
+      "text": "Book meetings in the shared calendar.",
+      "python": false
+    },
+    {
+      "text": "It is advisable to check twice.",
+      "python": false
+    },
+    {
+      "text": "A determination of the lease end date.",
+      "python": false
+    },
+    {
+      "text": "Track accreditation renewals for vendors.",
+      "python": false
+    },
+    {
+      "text": "Keep a healthy backlog of tickets.",
+      "python": false
+    },
+    {
+      "text": "Blend the two reports into one.",
+      "python": false
+    },
+    {
+      "text": "Blended learning.",
+      "python": false
+    },
+    {
+      "text": "A splendid summary of promotional emails.",
+      "python": false
+    },
+    {
+      "text": "Underscore people mentioned in the memo.",
+      "python": false
+    },
+    {
+      "text": "Insurgent groups in the news.",
+      "python": false
+    },
+    {
+      "text": "Divisa exchange rates.",
+      "python": false
+    },
+    {
+      "text": "`employeeId` is shown",
+      "python": false
+    },
+    {
+      "text": "employeeRecord",
+      "python": false
+    },
+    {
+      "text": "creditScore",
+      "python": false
+    },
+    {
+      "text": "loanAmount",
+      "python": false
+    },
+    {
+      "text": "HealthData",
+      "python": false
+    }
+  ],
+  "python_only": [
+    {
+      "text": "viſa",
+      "python": true
+    },
+    {
+      "text": "VİSA",
+      "python": true
+    },
+    {
+      "text": "vısa",
+      "python": true
+    },
+    {
+      "text": "hırıng",
+      "python": true
+    }
+  ]
+}

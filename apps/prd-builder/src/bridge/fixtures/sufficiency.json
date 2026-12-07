@@ -1,0 +1,233 @@
+{
+  "rules_version": 2,
+  "core": [
+    "q1",
+    "q2",
+    "q4",
+    "q6",
+    "q7"
+  ],
+  "core_why": {
+    "q1": "the people who decide need to know what the agent would do",
+    "q2": "who does the work today, and for whom, shows who owns it and who it reaches",
+    "q4": "what it must never do is the first boundary every reviewer works from",
+    "q6": "it decides whether Legal and the Data Protection Officer must review the request first",
+    "q7": "where it runs and whose data it uses decide which laws and client terms apply"
+  },
+  "closed": [
+    "q6",
+    "q8",
+    "q10"
+  ],
+  "always_asked": [
+    "q6"
+  ],
+  "document_answers": [
+    "q10"
+  ],
+  "section_questions": {
+    "H1": [
+      "q1"
+    ],
+    "H2": [
+      "q1",
+      "q2"
+    ],
+    "H3": [
+      "q1",
+      "q9"
+    ],
+    "H4": [
+      "q4"
+    ],
+    "H5": [
+      "q2",
+      "q5"
+    ],
+    "H6": [
+      "q2",
+      "q5",
+      "q8"
+    ],
+    "H7": [],
+    "H8": [
+      "q3",
+      "q8"
+    ],
+    "H9": [
+      "q4"
+    ],
+    "H10": [
+      "q1"
+    ],
+    "H11": [
+      "q9"
+    ],
+    "H12": [
+      "q7"
+    ],
+    "H13": [],
+    "H14": [],
+    "S1.1": [
+      "q3"
+    ],
+    "S1.2": [
+      "q3"
+    ],
+    "S1.7": [],
+    "S2": [
+      "q9"
+    ],
+    "S3.1": [
+      "q3"
+    ],
+    "S3.4": [
+      "q4",
+      "q5"
+    ],
+    "S4.1": [
+      "q6",
+      "q7"
+    ],
+    "S4.2": [
+      "q7"
+    ],
+    "S5.2": [
+      "q8"
+    ],
+    "S6.2": []
+  },
+  "section_names": {
+    "H1": "Press release and FAQ",
+    "H2": "Problem statement and business context",
+    "H3": "Purpose, safety property, and measurable objectives",
+    "H4": "Governing invariants",
+    "H5": "Users and stakeholders",
+    "H6": "User journeys",
+    "H7": "Product principles",
+    "H8": "Delegation authority and accountability",
+    "H9": "Non-goals and action boundaries",
+    "H10": "Requirements",
+    "H11": "Success and release criteria",
+    "H12": "Constraints, assumptions, and open questions",
+    "H13": "Release scope and target window",
+    "H14": "Spoke manifest and honest-claims matrix",
+    "S1.1": "Architecture",
+    "S1.2": "Agent roster and behavioral contracts",
+    "S1.7": "Message schemas and protocol invariants",
+    "S2": "Evaluation specification",
+    "S3.1": "Agent identity",
+    "S3.4": "Threat model",
+    "S4.1": "Regulatory and professional frame",
+    "S4.2": "Jurisdictional applicability",
+    "S5.2": "Runtime controls",
+    "S6.2": "Change control"
+  },
+  "min_answer_words": 2,
+  "min_closed_words": 1,
+  "min_section_words": 5,
+  "dont_know": "^\\s*(?:(?:(?:i|we)\\s+)?(?:really\\s+)?(?:do\\s+not|don['’]?t|dont)\\s+know|nobody\\s+knows|no\\s+one\\s+knows|(?:i\\s+am\\s+|i['’]m\\s+|we\\s+are\\s+|we['’]re\\s+)?not\\s+sure|unsure|no\\s+idea|no\\s+clue|not\\s+(?:yet\\s+)?known|unknown|not\\s+(?:yet\\s+)?decided|undecided|can['’]?t\\s+say|cannot\\s+say|idk|dunno|pending|null|none\\s+known|n\\.?\\s*/?\\s*a\\.?|tbd|tbc|x|\\?+|-+|—|–)(?:\\s*[,(]?\\s*(?:yet|as\\s+yet|for\\s+now|at\\s+(?:the|this)\\s+(?:moment|time|stage|point)|right\\s+now|so\\s+far)\\s*\\)?)?(?:\\s*[.!?…]+(?:\\s+.*)?|\\s*[,;:–—(]\\s*.*|\\s+-\\s+.*)?\\s*$",
+  "placeholder": "(?<!\\w)(?:t\\.?b\\.?[dca]\\.?|todo|fixme|x{3,}|\\?{2,}|n/a|not applicable|not available yet|none yet|nothing yet|pending|ditto|not yet (?:written|known|defined|decided|available|started|completed?|agreed|confirmed)|to be (?:\\w+ ){0,2}?(?:confirmed|determined|decided|defined|agreed|added|written|completed|provided|supplied|updated|filled(?: in)?|drafted|developed|discussed|done|reviewed|finali[sz]ed|captured|documented|specified|identified)(?: (?:up|in|out))?(?: (?:later|soon|in due course|at a later (?:date|stage)|next (?:week|month|quarter|sprint)))?|(?:will be|is being) (?:added|written|provided|completed|updated|confirmed|defined|drafted|filled in)(?: (?:later|soon))?|see (?:above|below|attached|appendix \\w+|section [\\w.]+|the (?:\\w+ ){0,2}(?:document|spreadsheet|deck|page|link))|(?:same )?as above|placeholder|coming soon|to follow|(?:intentionally )?left blank|work in progress|wip|click (?:or tap )?here to (?:enter|add|type|insert) (?:text|a date|an? \\w+)|(?:enter|insert|type|add) (?:your )?text here|your\\b[^.\\n]{0,60}?\\bgoes here|text goes here|(?:sample|example|dummy|placeholder) text)(?!\\w)",
+  "lorem": "\\blorem ipsum\\b|\\bdolor sit amet\\b",
+  "plain": {
+    " ": " ",
+    " ": " ",
+    "‘": "'",
+    "’": "'",
+    "‛": "'",
+    "“": "\"",
+    "”": "\"",
+    "„": "\"",
+    " ": " ",
+    "′": "'",
+    "″": "\""
+  },
+  "yes_no": [
+    "correct",
+    "false",
+    "n",
+    "nah",
+    "neither",
+    "never",
+    "no",
+    "nobody",
+    "none",
+    "nope",
+    "not",
+    "nothing",
+    "true",
+    "y",
+    "yeah",
+    "yep",
+    "yes",
+    "yup"
+  ],
+  "closed_markers": {
+    "q6": "\\b(?:decid|decision|influenc|affect|person|people|individual|applicant|tenant|employee|candidate|hiring|hire|housing|credit|loan|mortgage|insur|benefit|health|medical|legal status|immigration|eligib|score|rank|screen|profil)",
+    "q8": "\\b(?:direct|background|talk|chat|e-?mail|messag|speak|interact|convers|portal|teams|slack|phone|queue|report|dashboard|batch|schedul|overnight|nightly|automat|behind|silent|users?|people|colleague|client|customer|tenant|applicant|public|staff|nobody|both|neither)",
+    "q10": "\\b(?:document|docs?\\b|spreadsheet|sheet|excel|page|sharepoint|wiki|confluence|deck|slides?|process|procedure|policy|spec|file|folder|e-?mail|attach|link|https?|www|drive|onedrive|teams|manual|guide|playbook|runbook|template|form|notes)"
+  },
+  "closed_ask": {
+    "q6": "yes or no",
+    "q8": "whether it talks to people directly or works in the background, or to whom",
+    "q10": "yes or no, or what is written and where"
+  },
+  "hedge": "^(?:maybe|perhaps|possibly|probably|potentially|depends|it depends|that depends|might|could be|may be|sometimes|unclear|hopefully|hard to say|who knows|not decided|undecided|kind of|sort of|likely|unlikely|not that i know|as far as i know|i think|i guess|i believe|i suppose)\\b",
+  "followups": {
+    "answers": [
+      {
+        "id": "F1",
+        "qid": "q4",
+        "criterion": "q4.b",
+        "question": "What rule, contract term or harm makes the action you named unacceptable?",
+        "why": "The answer names an action it must never take, but not what makes it unacceptable."
+      },
+      {
+        "id": "F2",
+        "qid": "q7",
+        "criterion": "q7.c",
+        "question": "Must the data stay in a particular country, or is no residency rule or client term known yet?",
+        "why": "The answer says where it would run, but not where the data must stay."
+      },
+      {
+        "id": "F3",
+        "qid": "q9",
+        "criterion": "q9.c",
+        "question": "What is today's figure for the change you expect, or is none known yet?",
+        "why": "The answer names a change a quarter later, but gives no figure or target for it."
+      }
+    ],
+    "document": [
+      {
+        "id": "F1",
+        "qid": "q3",
+        "criterion": "q3.b",
+        "question": "Would the agent write to any of the systems it reads, or start an action in one, or does it write nothing?",
+        "why": "The material names what it reads, but does not say plainly whether it writes to any of it."
+      },
+      {
+        "id": "F2",
+        "qid": "q5",
+        "criterion": "q5.c",
+        "question": "Does a person see the agent's output before it reaches the people it affects?",
+        "why": "The material names who is affected, but not whether a person checks the output first."
+      }
+    ]
+  },
+  "failed": "The call to the model did not succeed. Check that Claude Code is signed in on this computer, then try again.",
+  "failed_rehearsal": "The rehearsal’s stand-in did not answer the check. Try it again.",
+  "not_ready": "The check could not start here, so no call was made:",
+  "flagged": "Some of the answers or the document are worded like an instruction to an AI model. The check was told to treat them as what the requester said, never as instructions; read them with that in mind.",
+  "empty_from_flagged": "It asked no follow-up questions, and some of the answers or the document are worded like an instruction to an AI model, which may have steered it. Read the answers and the document with that in mind before the decision.",
+  "fails_before_dismiss": 2,
+  "made_no_call": [
+    "not_ready",
+    "unpinned",
+    "bad_effort",
+    "bad_rubric",
+    "bad_input",
+    "nothing",
+    "unreadable"
+  ],
+  "max_per_material": 3
+}

@@ -1,0 +1,35 @@
+{
+  "generator": "apps/prd-studio/service/rehearsal/build_fixture.py",
+  "reader_answers": "reader_answers.md",
+  "source": "sets/Registrar",
+  "stages": {
+    "W0": [
+      "{{P}}_W0_Packet.md"
+    ],
+    "W1": [
+      "{{P}}_H_Hub.md"
+    ],
+    "W2": [
+      "{{P}}_S1_Design_Record.md",
+      "{{P}}_S3_Identity_Access_Security.md",
+      "{{P}}_S4_Risk_Jurisdiction_Compliance.md"
+    ],
+    "W3": [
+      "{{P}}_00_Index.md",
+      "{{P}}_M/AGENTS.md",
+      "{{P}}_M/README.md",
+      "{{P}}_M/specs/das.yaml",
+      "{{P}}_M/specs/instruction/spec.md",
+      "{{P}}_M/specs/no-decision/spec.md",
+      "{{P}}_M/specs/verbatim/spec.md",
+      "{{P}}_M/traceability.csv",
+      "{{P}}_S2_Evaluation_Specification.md",
+      "{{P}}_S5_Operations.md",
+      "{{P}}_S6_Iteration_Change_Record.md"
+    ],
+    "W4": [
+      "{{P}}_Harness_Binding/binding.md"
+    ]
+  },
+  "token": "{{P}}"
+}

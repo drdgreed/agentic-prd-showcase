@@ -1,0 +1,70 @@
+{
+  "set": "/mnt/user-data/outputs/Registrar_Agent_Design/Registrar_PRD_Set",
+  "result": "PASS",
+  "blocking_failures": [],
+  "gates": [
+    {
+      "name": "provenance",
+      "blocking": true,
+      "pass": true,
+      "checked": 190,
+      "findings": []
+    },
+    {
+      "name": "id_audit",
+      "blocking": true,
+      "pass": true,
+      "checked": 32,
+      "findings": []
+    },
+    {
+      "name": "number_audit",
+      "blocking": false,
+      "pass": true,
+      "checked": 10,
+      "findings": []
+    },
+    {
+      "name": "link_audit",
+      "blocking": true,
+      "pass": true,
+      "checked": 26,
+      "findings": []
+    },
+    {
+      "name": "claims_audit",
+      "blocking": true,
+      "pass": true,
+      "checked": 14,
+      "findings": []
+    },
+    {
+      "name": "boundary_audit",
+      "blocking": true,
+      "pass": true,
+      "checked": 5,
+      "findings": []
+    },
+    {
+      "name": "invariant_audit",
+      "blocking": true,
+      "pass": true,
+      "checked": 3,
+      "findings": []
+    },
+    {
+      "name": "restatement",
+      "blocking": false,
+      "pass": true,
+      "checked": 47,
+      "findings": []
+    },
+    {
+      "name": "sections",
+      "blocking": true,
+      "pass": true,
+      "checked": 68,
+      "findings": []
+    }
+  ]
+}

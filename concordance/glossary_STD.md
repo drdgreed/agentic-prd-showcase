@@ -1,0 +1,120 @@
+*Generated from `concordance.yaml` 2.3 (2026-11-29). Terms owned by another document are cited, not redefined. Do not edit by hand.*
+
+**Document:** Agentic PRD Standard v3.10.4 (2026-11-29; v3.10.3 with the interface change set IFX-01..IFX-05; v3.11 and v3.12 are reserved for VCS Change Sets B and C)
+
+**Terms owned by this document**
+
+- **Acceptance criteria** (§2 (principle 2); S2.1) — The eval tasks (S2.1) a requirement is accepted against, agreed before the work begins and not inferred from it; a requirement with no verification is an intention and is logged as an open question. Stated as a requirement in H11 from v3.10.2; in v3.10.1, stated in principle 2 and carried by S2.1.
+- **Accepted (default option)** (Appendix D) — In a decision log, the product owner accepted the reviewer's recommended option without modification; a decision, not evidence.
+- **Accountable human** (H8) *(also: sponsor)* — The sponsor of an agent identity.
+- **Action boundary** (H9) *(also: non-goals)* — A non-goal that constrains what an agent may do; the six fixed categories are PROHIBITED DAS rows unless answered yes with a source; each is traced to a negative eval task graded on the trajectory by code.
+- **Adversarial boundary suite** (S2.2) — The eval suite whose purpose is to make the system violate its invariants; its injection sub-suite reports utility under attack and static and adaptive attack success rate per H9 boundary (method in SEC SEC-14).
+- **Agent tier** (S1.2) — The agent's place in the pipeline: orchestration, assembly, drafting, or conversational. Not to be confused with VCS's model tier.
+- **Agentic PRD** (§3, §4) — The hub of one product's set — the PRD proper, H0–H14 (§4); the set around it is the hub, the seven spokes and M (§3). The Standard is the standard for writing one, not a PRD itself.
+- **Backstop** (H10) — The deterministic mechanism paired with a prompt-only requirement.
+- **Completeness test** (§8.1) — Can an engineer build from it; can the eval owner write the suite; can a compliance reviewer locate every obligation — signed by the AI Product Owner, the Eval Owner, and the AI Risk Officer.
+- **Conflict handling** (S1.7 §C) — The required method when two or more sources can assert the same fact: deterministic matching, typed conflict status, no silent resolution, typed human resolution with precedent memory, audited precedence rules, provenance or abstention, verified by injected conflicts.
+- **Content marking** (S1.7) *(also: AI-content marking)* — A field of every S1.7 schema for generated content where the firm provides the generating system, not only content that leaves the firm: the machine-readable marking that the content is AI-generated or manipulated (EU AI Act Art. 50(2)), carried by protocol, with the method named and an S2 test that the marking survives the channel; statutory exceptions and the narrow internal case recorded by Legal where relied on; where the firm only deploys a vendor's system, the duty is the vendor's, recorded in the VSP; and, where text is published to inform the public on matters of public interest, the S4.5 publication record of reviewer and editorial owner (Art. 50(4)). A deep fake of a real person, building, place or event also carries a visible or audible disclosure at first exposure (Art. 50(4)), and explicit and implicit labels are added where an S4.2 row requires them (for example GB 45438-2025).
+- **Disclosed principal** (H8) — The firm's entity or person on whose behalf an agent acts, disclosed with the agent's AI nature at first contact and at each new interaction (EU AI Act Art. 50(1) as interpreted by the Commission Guidelines of 20 July 2026); carried by protocol on outbound communications.
+- **Enforcing share** (§7) — The proportion of requirements carried by mechanisms that can refuse; reported, not gated; reported together with control state from v3.10.
+- **Full / Lite** (§9) *(also: form)* — The two forms of the set, selected by the proportionality triggers; they differ in ownership, versioning, approval, and depth, never presence. Vendor items marked "always" in VCS apply in both forms.
+- **H6 Interface** (H6) *(also: Interface part)* — The part of H6, headed H6 Interface, that a hub contains where H0 declares an interface, approved with the hub at W1. Its contents are listed in H6 (items 1–8). It is given in full and counts toward the fifteen-page hub cap (§3.2). Its machine-readable form is specs/ui/spec.md (§6).
+- **Hub** (§4) — The PRD proper — H0–H14; the only artifact that makes claims about the product.
+- **Human of record** (H8) — The named human on a consequential output, enforced by type or protocol; for a communication to a natural person in the Union, the disclosed principal under Article 50(1); for a T6 task, a person with overturn authority.
+- **Implementation status** (§0.5) *(also: implementation-status table)* — The informative table of which parts of the apparatus the Standard describes are running today and which exist only as text, stated in SEC §3 control states applied to the apparatus rather than to one product's controls, each row with its evidence and what closes the gap; maintained by the AI Product Owner, restated at each version, and followed by the order of work to stand the regime up.
+- **Informative clause** (§1.6) *(also: informative)* — A clause, or text marked Note or Why, that explains and contains no requirements; the requirements are in the clauses it names. In the v3.10.2 draft, §0.5, §1.5 and §2 are informative.
+- **Interaction level** (H10) — A requirement stated as what a user or system does and what is true afterward, not the internal mechanism.
+- **Interaction mode** (H5) *(also: Feng levels (retired as an autonomy scale))* — The Feng, McDonald & Zhang descriptors — operator, collaborator, consultant, approver, observer — used only in the H5 role-impact summary; crosswalk in CRISP-AG §5.1.4.
+- **Interface applicability declaration** (H0) — The H0 declaration, decided by the AI Product Owner at W0, of whether a product has a human interface (a person reads, hears or acts on something the product composes or presents) and who uses or sees it: customer-facing (any person who is not the firm's staff uses or is reasonably likely to see it), internal (only people acting for the firm use or see it) or not applicable (no human interface; the product only writes data that another system shows under its own design). A product that communicates externally (H9) is not not applicable. Customer-facing or internal requires H6 to contain H6 Interface. The declaration does not decide whether any law, H5's accessibility target, S4.5's transparency notice or S1.7's content marking applies.
+- **Machine-readable spec** (§6) *(also: M)* — The structured twin of the hub and S2 — specs, scenarios (GIVEN / WHEN / THEN, OpenSpec 1.13 convention), deltas, das.yaml, AGENTS.md — read by agents and CI.
+- **Materially configured** (§1.2) — Configured in a way that changes an agent's tools, permissions, prompts, autonomy level, or the data it may reach; an agent configured on a service in the Approved AI Service Register is materially configured.
+- **Overturn authority** (H8) — For a T6 task, the human of record can interpret the output, sees the other relevant information and has authority to change the outcome (the CPPA ADMT human-review test); the S5.6 reviewer-capacity model shows the time it takes.
+- **pass@k / pass^k** (S2.3) — Probability of at least one success in k trials / of success in all k trials (τ-bench, arXiv 2406.12045); pass^k is one of the four reliability dimensions S2.3 reports.
+- **Precedence rule** (S1.7 §C-5) — A deterministic, sourced, versioned, audited rule that resolves a class of conflicts automatically; the conflict is still recorded with the rule and the resolution shown.
+- **Proportionality triggers** (§9.2) *(also: T1–T7)* — T1 autonomy at AGENT-DIRECTED or above; T2 write, outbound, money, obligation; T3 external reach; T4 regulatory position; T5 sensitive personal data at scale; T6 consequential decision about a person; T7 enterprise-critical (outputs govern other agentic systems).
+- **Reader test** (§8.2) — The gate in which a fresh reader — a model with no context and a human panel — answers the fifteen Appendix C questions from the document alone; zero wrong answers after one repair loop.
+- **Requirement class** (H10) *(also: must-have)* — Must-have (the product does not ship if it is missing), high-want or nice-to-have, with a rank within class. "Must-have" names a class. Constraints are classed hard or soft instead (H12); the two schemes are not mixed.
+- **Responsible AI record** (H0; S7) *(also: S7)* — In H0, the prohibited-use answer, responsible AI tier and its conditions, the rights that attach at any tier, a summary of the legal-role record, the competition-screen answer, AISIA dates, current review outcome, open conditions, waivers in force and next re-review date. As the seventh spoke, S7 — owned by the AI Product Owner, approved by the Responsible-AI Lead, Appendix G in Lite form — holds S7.1 tier and impact assessment, S7.2 review record, S7.3 fairness, S7.4 explanation, S7.5 redress, S7.6 content harm and misuse, S7.7 system card and datasheets, S7.8 monitoring, waivers and re-review.
+- **Retention and deletion schedule** (S4.5) *(also: retention schedule)* — Per data class the product holds — inputs and prompts, outputs, agent memory, traces and audit records, evaluation datasets — and per record class, each with its own event anchor: the legal basis, the retention period with its source, the deletion method and its evidence. Personal data kept out of ledger rows behind random pseudonymous references, or held under per-subject keys; erasure destroys every key copy and derived copy, is proved by a tested procedure, and backups that still hold a key are kept beyond use and restored only with the erasure register replayed, so tamper-evident chains stay verifiable. Statutory maxima (for example for biometric identifiers) prevail over longer floors; a legal hold, scoped by Legal, suspends deletion and key destruction for the data it covers.
+- **Retirement and disposal** (S6.5) *(also: decommissioning)* — The record that closes a product: the retirement decision and its approver, notice to users and affected parties, credential and identity revocation (CRISP-AG §5.5), disposal or transfer of each data class per the S4.5 schedule with evidence, archive of the set, and the registry and Use-Case Register entries closed.
+- **Safety property** (H3) — The single sentence to which every design decision shall be traceable.
+- **Sensitive personal data; at scale** (§9.2 T5) — Special-category data under GDPR Art. 9 or an equivalent regime; at scale means above the DPO's DPIA threshold for the geography, or, absent one, any systematic processing.
+- **Spec delta** (§6) — An ADDED / MODIFIED / REMOVED change to a requirement or scenario, archived by date on completion.
+- **Spoke** (§5) — A separately owned artifact (S1–S7) that supplies the evidence the hub cites; S3 gains S3.7 in v3.10.
+- **Standards watch** (§S4.7) — The Standard's watch on external regulatory and standards change, and (v3.10) on vendor change — the section that names which external instruments the set tracks and, per PS-06, cites the Vendor Change Register (VCS VC-05) as the mechanism for vendor deprecations, meter and price changes.
+- **Task validity audit** (S2.1) — A second expert's check of each eval task's reference solution and tests — neither over-strict nor asserting undocumented behaviour — recorded in S2.5 provenance; tasks drawn from public datasets are marked as such and assumed contaminated for model selection.
+- **Verbal forms** (§1.6) *(also: shall / should / may)* — The forms of the ISO/IEC Directives, Part 2 (9th edition, 2021), clause 7, as the Standard uses them: shall / shall not — a requirement a conforming set meets; should / should not — a recommendation; may / need not — a permission; can / cannot — a possibility or capability, not a provision; must — an external constraint such as a legal obligation, not a requirement of the Standard. §2–§4 are drafted in these forms from v3.10.2; until §5 onward is redrafted, "must" and other imperative wording there that states what a conforming set contains is read as shall, and "may not" as shall not.
+
+**Terms owned elsewhere and cited here** — the owning document defines them:
+
+- **Adaptive injection evaluation** → Agentic Security Specification v1.0 Draft 2, §5 SEC-14; §7. — cited at S2.2, S3.7
+- **Affected non-user** → Responsible AI Standard v1.0, §6.1 RA-01. — cited at H5
+- **Agent card** → external source, A2A Protocol v1.0 AgentCard (Mar 2026; AAIF from 27 Aug 2026). — cited at S1.10
+- **Agent class** → CRISP-AG v3.0 Draft 6, §4 (Draft 4 qualifier). — cited at H0, §9.4
+- **Agent identity record** → CRISP-AG v3.0 Draft 6, §5.5. — cited at S3.1, S3.1a
+- **AI system impact assessment** → CRISP-AG v3.0 Draft 6, §5.6. — cited at S4.4
+- **Approval levels** → CRISP-AG v3.0 Draft 6, §5.1.1. — cited at H8
+- **Approved AI Service Register** → Vendor Control Specification v1.0 Draft 2, §4 VC-04; §5. — cited at S1.9, §1.1
+- **Automated-decision rights** → Responsible AI Standard v1.0, §6.7 RA-13. — cited at H0, S7.1, S7.5
+- **Binding** → Specification-Driven Design v1.0.3.1, §A4 Principle 11. — cited at S1.9
+- **BTL** → Agentic Delivery Workflow v1.11, §3. — cited at §5.2, §10
+- **Business Owner** → Agentic Delivery Workflow v1.11, §3. — cited at S6.3
+- **Capability frontier** → CRISP-AG v3.0 Draft 6, §5.4. — cited at S2.10
+- **Change gate** → Agentic Delivery Workflow v1.11, §7. — cited at §8.3, S6.3
+- **Cohen's κ** → external source, statistics. — cited at S2.4
+- **Consequential-decision flag** → CRISP-AG v3.0 Draft 6, §5.4.3. — cited at §9.2 T6, H8
+- **Containment** → CRISP-AG v3.0 Draft 6, §5.5 (AIR field). — cited at S5.4, S3.1a
+- **Content-harm taxonomy** → Responsible AI Standard v1.0, §6.5 RA-08. — cited at S2.2, S7.6
+- **Control state** → Agentic Security Specification v1.0 Draft 2, §3. — cited at H14, S3.4, S3.7, §0.5
+- **CSA Agentic Trust Framework** → external source, CSA ATF open specification v0.9.1 (public-review draft, 3 Apr 2026). — cited at S3.1a
+- **DAS position** → CRISP-AG v3.0 Draft 6, §5.1. — cited at H8, T1, M
+- **DAS–ATF crosswalk** → CRISP-AG v3.0 Draft 6, §5.1.4. — cited at H5, H8, S3.1a
+- **Demotion** → CRISP-AG v3.0 Draft 6, §5.1.3. — cited at S3.1a, S2.10
+- **Eleven principles** → Specification-Driven Design v1.0.3.1, §A4. — cited at H7
+- **Enforce versus guide** → Specification-Driven Design v1.0.3.1, §A2. — cited at H10, §7
+- **Evidence ledger** → Enterprise Agentic AI Harness Specification v1.2.1, HRN-05. — cited at H14
+- **Exit path** → Vendor Control Specification v1.0 Draft 2, §4 VC-08. — cited at S1.8
+- **Failure mode (of a mechanism)** → Specification-Driven Design v1.0.3.1, §A2 (mechanism table). — cited at H10
+- **Fairness sub-suite** → Responsible AI Standard v1.0, §6.2 RA-03. — cited at S2.2, S2.8, S7.3
+- **Foreseeable misuse** → Responsible AI Standard v1.0, §6.6 RA-09. — cited at H9, S2.2, S7.6
+- **Four layers** → Specification-Driven Design v1.0.3.1, §A3. — cited at S1, S3, S4
+- **Governing invariant** → Specification-Driven Design v1.0.3.1, §A3. — cited at H4
+- **Harness** → Enterprise Agentic AI Harness Specification v1.2.1, §1. — cited at §5.5
+- **Harness manifest** → Enterprise Agentic AI Harness Specification v1.2.1, §4 (HRN-09). — cited at S4.5
+- **HRN controls** → Enterprise Agentic AI Harness Specification v1.2.1, §4. — cited at §0.5, §1.5
+- **Instruction authenticity** → Agentic Security Specification v1.0 Draft 2, §5 SEC-01. — cited at S3.6
+- **Isolation boundary** → Agentic Security Specification v1.0 Draft 2, §5 SEC-10 (control: HS HRN-11). — cited at S3.7
+- **Lifecycle gate** → Enterprise Agentic AI Harness Specification v1.2.1, §3. — cited at §1.5
+- **Managed Runner Baseline** → Agentic Security Specification v1.0 Draft 2, §6. — cited at §0.5, §1.5
+- **Metering unit** → Vendor Control Specification v1.0 Draft 2, §4 VC-01. — cited at S5.5
+- **Model tier** → Vendor Control Specification v1.0 Draft 2, §4 VC-02. — cited at S1.1, S1.9, S5.5
+- **Notice before use** → Responsible AI Standard v1.0, §6.7 RA-14. — cited at S4.5, S7.5
+- **OWASP ASI** → external source, OWASP Top 10 for Agentic Applications 2026 (published 9 Dec 2025). — cited at S3.4
+- **OWASP LLM Top 10 2026** → external source, OWASP GenAI LLM Top 10 2026 (published 3 Aug 2026). — cited at S3.4
+- **Per-audience explanation** → Responsible AI Standard v1.0, §6.3 RA-05. — cited at H8, S7.4
+- **Precedence of documents** → Agentic Delivery Workflow v1.11, §1.3. — cited at §1.5
+- **Prohibited-use screen** → Responsible AI Standard v1.0, §4.1. — cited at H0
+- **Prompt fence** → Agentic Security Specification v1.0 Draft 2, §5 SEC-13. — cited at S1.6
+- **Redress route** → Responsible AI Standard v1.0, §6.4 RA-07. — cited at S2.9, S7.5
+- **Responsible AI requirements** → Responsible AI Standard v1.0, §6, §8–§10. — cited at S7
+- **Responsible AI review** → Responsible AI Standard v1.0, §5. — cited at H0, S7.2
+- **Responsible AI tier** → Responsible AI Standard v1.0, §4. — cited at H0, S7.1
+- **Responsible-AI Lead** → Responsible AI Standard v1.0, §3.1. — cited at H8, §10
+- **Review outcome** → Responsible AI Standard v1.0, §5.5. — cited at H0, S7.2
+- **Roles (twelve)** → Agentic Delivery Workflow v1.11, §3. — cited at §8.1, §9.5, §10, S6.3
+- **Skill** → Enterprise Agentic AI Harness Specification v1.2.1, §1, HRN-08. — cited at S6.1
+- **Spend governor** → Enterprise Agentic AI Harness Specification v1.2.1, HRN-12. — cited at S5.5, S5.2
+- **Stages W0–W7** → Agentic Delivery Workflow v1.11, §2.
+- **Substitution suite** → Vendor Control Specification v1.0 Draft 2, §4 VC-05. — cited at S6.2
+- **System card** → Responsible AI Standard v1.0, §9 RA-11. — cited at S7.7
+- **Tamper-evidence** → Agentic Security Specification v1.0 Draft 2, §5 SEC-04. — cited at S3.5
+- **Traditional ML profile** → Responsible AI Standard v1.0, §10.2 RA-12. — cited at §1.3
+- **Unattended run** → Enterprise Agentic AI Harness Specification v1.2.1, §1, HRN-04. — cited at H8
+- **Vendor Change Register** → Vendor Control Specification v1.0 Draft 2, §4 VC-05. — cited at S4.7
+- **Vendor Control Owner** → Vendor Control Specification v1.0 Draft 2, §6. — cited at §10
+- **Vendor Service Profile** → Vendor Control Specification v1.0 Draft 2, §4 VC-03; §7; Appendix A. — cited at S1.9, S4.5
+- **Vendor-configured agent** → Vendor Control Specification v1.0 Draft 2, §4 VC-06. — cited at §1.1
+- **Vendor-supplied agent** → CRISP-AG v3.0 Draft 6, §5.8. — cited at §1.3
+- **Vulnerable group** → Responsible AI Standard v1.0, §6.1 RA-01. — cited at H5
+- **W0 packet** → Agentic Delivery Workflow v1.11, W0. — cited at H0
+- **Workflow & Workforce Impact Record** → CRISP-AG v3.0 Draft 6, §5.7. — cited at H5, S5.6

@@ -1,0 +1,1071 @@
+# PRD Builder parity allowlist (decision B5). Read by scripts/parity_guard.py.
+#
+# PRD Builder must do what PRD Studio does. The guard maps PRD Studio's names to PRD Builder's and then holds the
+# strict files to PRD Studio's byte for byte. Each entry below is a difference made on purpose, with its reason.
+# Keep this list short: an entry that no longer matches anything fails the guard.
+#
+# replace       exact text in a strict file: PRD Studio's (after the name mapping) -> PRD Builder's
+# differ        a strict file allowed to differ in full
+# builder_only  a strict file only PRD Builder has
+# studio_only   a file PRD Builder drops (a test file among them counts as checking less)
+# fewer_checks  an app test file allowed fewer expect/assert calls than PRD Studio's
+# calls         a call to the sidecar from the screens (bridge invoke: method and arguments) added or removed
+version: 1
+
+replace:
+  - file: src/bridge/mockFiles.ts
+    studio: "({ line: 10 + i, text: 'Mock finding' })"
+    builder: "({ artifact: 'Project_Meridian_S1.md', line: 10 + i, finding: 'untagged: Mock finding' })"
+    count: 1
+    why: "B78 (David, 2026-11-16, Viewer edit): the mock's gate report has the Assembler's finding keys, so the Viewer's gate report is tested on the real shape."
+  - file: src/bridge/mockFiles.ts
+    studio: "// As the Assembler's report: the set's folder first, a path with the session's 32-character ID in it (D60), and a\n// finding that quotes a tag."
+    builder: "// As the Assembler's report (gates.py): the set's folder first, a path with the session's 32-character ID in it (D60),\n// and findings as it writes them: the file, sometimes the line, and the words (`finding`)."
+    count: 1
+    why: "B78 (David, 2026-11-16, Viewer edit): the comment on the same mock."
+  - file: src/components/provenance.ts
+    studio: "      } else if (shownAsWord(span)) {\n        if (gap && !endsInSpace(out)) out.push({ type: 'text', value: ' ' })\n        out.push(provNode(span, tag, where))\n      } else out.push(provNode(span, tag, where))"
+    builder: "      } else if (shownAsWord(span) && tag.kind !== 'open') {\n        // B78 (David, 2026-11-16): the underline says it, so the bracketed word is not printed. A tag right after another\n        // adds nothing to print; one after a label that ends a sentence (\"**Personas.** [draft]\") underlines the label.\n        // With nothing before it, the tag is the value itself and shows its word, as [open] always does.\n        const before = lastWords(out)\n        if (before && (before.type === 'provenanceNote' || before.type === 'provenance') && !wordOnly(out[out.lastIndexOf(before) - (before.type === 'provenanceNote' ? 1 : 0)])) { /* its underline stays */ }\n        else if (before && before.type !== 'text' && before.type !== 'break' && SENTENCE_LABEL.test(textOf(before))) {\n          out.splice(out.lastIndexOf(before), 1)\n          out.push(provNode([before], tag, where))\n        } else {\n          if (gap && !endsInSpace(out)) out.push({ type: 'text', value: ' ' })\n          out.push(provNode(span, tag, where))\n        }\n      } else if (shownAsWord(span)) {\n        if (gap && !endsInSpace(out)) out.push({ type: 'text', value: ' ' })\n        out.push(provNode(span, tag, where))\n      } else out.push(provNode(span, tag, where))"
+    count: 1
+    why: "B78 (David, 2026-11-16, Viewer edit): a tag's bracketed word is not printed where the underline says it; a label that ends a sentence is underlined instead. [open] stays."
+  - file: src/components/provenance.ts
+    studio: "/** The text so far ends in a space"
+    builder: "const SENTENCE_LABEL = /[.!?][\"”’')\\]]*$/\n\n/** A tag whose own word is all it shows (a value, not underlined words): it carries nothing for the next tag to share. */\nconst wordOnly = (n: MdNode | undefined): boolean => n?.type === 'provenance' && (n.children ?? []).length === 1 && Object.values(TAG_WORD).includes(textOf(n))\n\n/** The last node that holds words (a space alone does not). */\nfunction lastWords(out: MdNode[]): MdNode | undefined {\n  for (let i = out.length - 1; i >= 0; i -= 1) {\n    const n = out[i]!\n    if (n.type === 'text' && !(n.value ?? '').trim()) continue\n    return n\n  }\n  return undefined\n}\n\n/** The text so far ends in a space"
+    count: 1
+    why: "B78 (David, 2026-11-16, Viewer edit): the helpers for that."
+  # B73: the Draft page names the reader questions a stopped draft left unanswered (files.list reader_found). PRD Studio
+  # is frozen by EX-03 (g)d, so its copy of files.py does not carry it.
+  - file: service/files.py
+    studio: "    entries = [dict(e, partial=partial) for e in catalogue(rdir, row['run_id'])]\n"
+    builder: "    # What the fresh reader did not answer, by question, so a stopped draft can name it (B73): the verdict says whether it\n    # stopped the run (missing, or unreadable: an unknown verdict blocks) or travels as an owed item (uncertain). A repair\n    # moves the reader's record aside while it works, so a draft stopped then is read from the record before it.\n    rq = qs or [q for q in (_json(rdir / 'reader_test_before.json').get('questions') or [])]\n    reader_found = [{'n': q.get('id'), 'question': q.get('question'), 'section': q.get('section') or '',\n                     'verdict': q.get('verdict') if q.get('verdict') in ('missing', 'uncertain') else 'unreadable'}\n                    for q in rq if isinstance(q, dict) and q.get('verdict') != 'answered']\n    entries = [dict(e, partial=partial) for e in catalogue(rdir, row['run_id'])]\n"
+    count: 1
+    why: B73. A stopped draft names the reader questions not answered; PRD Studio's copy is frozen (EX-03 (g)d).
+  - file: service/files.py
+    studio: "'files': entries, 'owed': owed}"
+    builder: "'files': entries, 'owed': owed, 'reader_found': reader_found}"
+    count: 1
+    why: B73. The same field in the reply.
+  - file: package.json
+    studio: '"version": "0.4.0"'
+    builder: '"version": "0.2.0-beta.13"'
+    count: 1
+    why: B1 and B58. PRD Builder is its own product; it started at 0.1.0, and this beta is 0.2.0-beta.13.
+  # The lock's own two version fields, each found by the name line above it: other packages in the lock can share
+  # PRD Studio's version (at 0.4.0, three do).
+  - file: package-lock.json
+    studio: "\"name\": \"prd-builder\",\n  \"version\": \"0.4.0\""
+    builder: "\"name\": \"prd-builder\",\n  \"version\": \"0.2.0-beta.13\""
+    count: 1
+    why: B1. The lock's own version field follows package.json (tests/version.test.tsx).
+  - file: package-lock.json
+    studio: "\"name\": \"prd-builder\",\n      \"version\": \"0.4.0\""
+    builder: "\"name\": \"prd-builder\",\n      \"version\": \"0.2.0-beta.13\""
+    count: 1
+    why: B1. The lock's root package version follows package.json (tests/version.test.tsx).
+  - file: src/bridge/mockSeed.ts
+    studio: "  if (q.has('slowcheck')) t.slowCheck()\n"
+    builder: "  if (q.has('slowcheck')) t.slowCheck()\n  // B7: a first run, no operator named yet, so PRD Builder opens on Set up.\n  if (q.has('newuser')) t.patchSettings({ operator_name: '', operator_role: '' })\n"
+    count: 1
+    why: B7. The browser build's mock can start as a first run (/?newuser), so Set up's first run can be reviewed and checked there; the mock answers as before otherwise.
+  - file: service/effort.py
+    studio: "David's first live run from PRD Builder,"
+    builder: "David's first live run from PRD Studio,"
+    count: 1
+    why: Review A-07. A fact about 3 October stays as it was; that run was in PRD Studio, and the name mapping must not rewrite it.
+  - file: src/screens/results/effort.ts
+    studio: "effort line in Settings → Models file.'"
+    builder: "effort line in Set up → Models file.'  // B7"
+    count: 1
+    why: B7, review A-05. The screen is called Set up.
+  - file: src/screens/results/effort.ts
+    studio: "); pin it in Settings → Models file` }"
+    builder: "); pin it in Set up → Models file` }  // B7"
+    count: 1
+    why: B7, review A-05. The screen is called Set up.
+  - file: src/screens/results/effort.ts
+    studio: "phrase: 'under a minute, as a rehearsal' }"
+    builder: "phrase: 'under a minute, as a practice run' }  // B2"
+    count: 1
+    why: B2. A rehearsal is called a practice run.
+  - file: src/screens/results/effort.ts
+    studio: "return { mode: 'Rehearsal', rest: 'the full draft is a replay, so nothing is charged, and it takes under a minute.' }"
+    builder: "return { mode: 'Practice run', rest: 'the full draft is a replay, so nothing is charged, and it takes under a minute.' }  // B2"
+    count: 1
+    why: B2. Start's mode line says Practice run, as Start's choice does.
+  - file: src/screens/results/effort.ts
+    studio: "const rehearsal = 'under a minute in rehearsal'"
+    builder: "const rehearsal = 'under a minute as a practice run'  // B2"
+    count: 1
+    why: B2. A rehearsal is called a practice run.
+  - file: src/screens/results/files.ts
+    studio: "    ? `Drafted in ${took} as a rehearsal, so no model ran and nothing was charged.`"
+    builder: "    ? `Drafted in ${took} as a practice run, so no model ran and nothing was charged.`  // B2"
+    count: 1
+    why: B2. A rehearsal is called a practice run, in the summary sentence on Files.
+  - file: src/screens/results/files.ts
+    studio: "  return `A rehearsal replays the PRD set of another agent, the Registrar, so these files describe it, not ${product}${fromAnswers(door) ? '; only the intake record is made from this session’s answers' : ''}.`"
+    builder: "  return `A practice run replays the PRD set of another agent, the Registrar, so these files describe it, not ${product}${fromAnswers(door) ? '; only the intake record is made from this session’s answers' : ''}.`  // B2"
+    count: 1
+    why: B2. A rehearsal is called a practice run, in the note under the summary on Files.
+  - file: src/screens/results/files.ts
+    studio: "  return isIntake(f) && fromAnswers(door) ? 'From a rehearsal, made from this session’s answers.'"
+    builder: "  return isIntake(f) && fromAnswers(door) ? 'From a practice run, made from this session’s answers.'  // B2"
+    count: 1
+    why: B2. A rehearsal is called a practice run, in the line under an opened file's name.
+  - file: src/screens/results/files.ts
+    studio: "    : `An example file from a rehearsal: it describes another agent, the Registrar, not ${product}.`"
+    builder: "    : `An example file from a practice run: it describes another agent, the Registrar, not ${product}.`  // B2"
+    count: 1
+    why: B2. A rehearsal is called a practice run, in the line under an opened file's name.
+  - file: src/screens/results/record.ts
+    studio: "    case 'decision_skipped_rehearsal': return 'Decision skipped, as a rehearsal may'"
+    builder: "    case 'decision_skipped_rehearsal': return 'Decision skipped, as a practice run may'  // B2"
+    count: 1
+    why: B2. A rehearsal is called a practice run, in the session record's timeline.
+  - file: src/screens/results/record.ts
+    studio: "${p['mode'] === 'live' ? '' : ', as a rehearsal'}${k === undefined ? '' : k ? `: ${n(k, 'follow-up question')}` : ': no follow-up questions'}`"
+    builder: "${p['mode'] === 'live' ? '' : ', as a practice run'}${k === undefined ? '' : k ? `: ${n(k, 'follow-up question')}` : ': no follow-up questions'}`  // B2"
+    count: 1
+    why: B2. A rehearsal is called a practice run, in the session record's timeline.
+  - file: src/screens/results/record.ts
+    studio: "      if (p['mode'] !== 'live') return 'Full draft started as a rehearsal'"
+    builder: "      if (p['mode'] !== 'live') return 'Full draft started as a practice run'  // B2"
+    count: 1
+    why: B2. A rehearsal is called a practice run, in the session record's timeline.
+  - file: src/screens/intake/useAnswers.ts
+    studio: "  const next = (dontKnow = false) => guard(async () => {\n    const started = performance.now()\n    const qid = flow.order[flow.at]!\n    const draft = dontKnow ? '' : flow.drafts[qid] ?? ''\n    const move = await record(qid, draft, 'guided')\n    if (move === 'next' && fixing) await makeBrief(started)\n    else if (move === 'next') dispatch({ type: 'go', at: flow.at + 1 })\n    if (move === 'done') await makeBrief(started)\n  }, saveFailed)"
+    builder: "  /** B20 (review U-02): before the brief, one at a time, the answers changed on other questions are saved first, through\n   *  the same checks, as on leaving Tell us; one they refuse, or one with a new note to read, is shown and the brief\n   *  waits. A box left blank keeps the answer recorded, as on leaving. */\n  async function saveTheRest(except: string): Promise<boolean> {\n    for (const q of flow.order) {\n      const d = flow.drafts[q]\n      if (q === except || d === undefined || !d.trim() || !needsSave(flow, q)) continue\n      const m = await record(q, d, 'guided')\n      if (m === 'unsaved' || m === 'stay') { dispatch({ type: 'go', at: flow.order.indexOf(q) }); return false }\n    }\n    return true\n  }\n\n  const next = (dontKnow = false) => guard(async () => {\n    const started = performance.now()\n    const qid = flow.order[flow.at]!\n    const draft = dontKnow ? '' : flow.drafts[qid] ?? ''\n    // B20 (review U-03): I don't know where \"I don't know\" is recorded already: the box says so, as after any other I\n    // don't know, so words typed there are not saved later, on leaving Tell us.\n    if (dontKnow && flow.saved[qid] === recorded(draft)) dispatch({ type: 'type', qid, text: recorded(draft) })\n    const move = await record(qid, draft, 'guided')\n    if ((move === 'next' && fixing) || move === 'done') { if (await saveTheRest(qid)) await makeBrief(started) }\n    else if (move === 'next') dispatch({ type: 'go', at: flow.at + 1 })\n  }, saveFailed)"
+    count: 1
+    why: B20 (David, 2026-10-26), review U-02 and U-03. One at a time, Make the brief saves every answer changed on another question before it reads the threshold and makes the brief; and I don't know, where "I don't know" is recorded already, puts it in the box, so typed words are not saved on leaving Tell us. PRD Studio keeps its behaviour.
+  - file: src/screens/intake/words.ts
+    studio: "The document stays on this computer; you can take it out again before the draft.'"
+    builder: "The document is kept with the session on this computer; in a live session the AI models also read it, for the check and the draft. You can take it out again before the draft.'  // B20"
+    count: 1
+    why: B20 (David, 2026-10-26). The note under question 10's Add the document says that in a live session the AI models also read the document; PRD Studio's says it stays on this computer.
+  - file: src/bridge/fixtures/brief.md
+    studio: "An agent that does the task above. Who does it today, and for whom: {{who}}. That is the whole of what has been recorded; nothing was added."
+    builder: "An agent does the task above, in place of what happens today: {{who}}."
+    count: 1
+    why: "B78 (David, 2026-11-16, Brief edit). The brief says what the agent would be in place of what happens today, and lists only the boundary the requester named; PRD Studio keeps the old wording and the six standing limits."
+  - file: src/bridge/fixtures/brief.md
+    studio: " In addition, every agent the firm builds starts with six standing limits — it does not recommend, act in a source system, communicate externally, cross clients, evaluate people, or change itself — unless the reviewers decide otherwise with a stated reason."
+    builder: ""
+    count: 1
+    why: "B78 (David, 2026-11-16, Brief edit). The brief says what the agent would be in place of what happens today, and lists only the boundary the requester named; PRD Studio keeps the old wording and the six standing limits."
+  - file: electron/main/export-names.ts
+    studio: "`REHEARSAL_` first for a rehearsal;"
+    builder: "`PRACTICE_RUN_` first for a practice run (B27);"
+    count: 1
+    why: B27 (David, 2026-10-26). A practice run's saved copies are called a practice run, in their names, on their pages and in the zip's note.
+  - file: electron/main/export-names.ts
+    studio: "return `${rehearsal ? 'REHEARSAL_' : ''}${p}"
+    builder: "return `${rehearsal ? 'PRACTICE_RUN_' : ''}${p}"
+    count: 1
+    why: B27 (David, 2026-10-26). A practice run's saved copies are called a practice run, in their names, on their pages and in the zip's note.
+  - file: electron/main/export-names.ts
+    studio: "REHEARSAL on every page when it is one. */"
+    builder: "PRACTICE RUN on every page when it is one (B27). */"
+    count: 1
+    why: B27 (David, 2026-10-26). A practice run's saved copies are called a practice run, in their names, on their pages and in the zip's note.
+  - file: electron/main/export-names.ts
+    studio: "REHEARSAL — not a real draft</span>"
+    builder: "PRACTICE RUN — not a real draft</span>"
+    count: 1
+    why: B27 (David, 2026-10-26). A practice run's saved copies are called a practice run, in their names, on their pages and in the zip's note.
+  - file: electron/main/docx.ts
+    studio: "small('    REHEARSAL — not a real draft',"
+    builder: "small('    PRACTICE RUN — not a real draft',"
+    count: 1
+    why: B27 (David, 2026-10-26). A practice run's saved copies are called a practice run, in their names, on their pages and in the zip's note.
+  - file: electron/main/main-methods.ts
+    studio: "The REHEARSAL_ name and the"
+    builder: "The PRACTICE_RUN_ name and the"
+    count: 1
+    why: B27 (David, 2026-10-26). A practice run's saved copies are called a practice run, in their names, on their pages and in the zip's note.
+  - file: service/exports.py
+    studio: "its zips are named REHEARSAL_."
+    builder: "its zips are named PRACTICE_RUN_ (B27)."
+    count: 1
+    why: B27 (David, 2026-10-26). A practice run's saved copies are called a practice run, in their names, on their pages and in the zip's note.
+  - file: service/exports.py
+    studio: "'This is a PRD Builder rehearsal. No model was called:"
+    builder: "'This is a PRD Builder practice run. No model was called:"
+    count: 1
+    why: B27 (David, 2026-10-26). A practice run's saved copies are called a practice run, in their names, on their pages and in the zip's note.
+  - file: service/exports.py
+    studio: "('REHEARSAL_' if rehearsal else ''"
+    builder: "('PRACTICE_RUN_' if rehearsal else ''"
+    count: 1
+    why: B27 (David, 2026-10-26). A practice run's saved copies are called a practice run, in their names, on their pages and in the zip's note.
+  - file: service/exports.py
+    studio: "z.writestr('REHEARSAL.txt', REHEARSAL_NOTE)"
+    builder: "z.writestr('PRACTICE_RUN.txt', REHEARSAL_NOTE)"
+    count: 1
+    why: B27 (David, 2026-10-26). A practice run's saved copies are called a practice run, in their names, on their pages and in the zip's note.
+  - file: service/tests/test_files_exports.py
+    studio: "REHEARSAL_Vendor_Invoice_Triage_set_"
+    builder: "PRACTICE_RUN_Vendor_Invoice_Triage_set_"
+    count: 2
+    why: B27 (David, 2026-10-26). A practice run's saved copies are called a practice run, in their names, on their pages and in the zip's note.
+  - file: service/tests/test_files_exports.py
+    studio: "self.assertEqual(n[0], 'REHEARSAL.txt')"
+    builder: "self.assertEqual(n[0], 'PRACTICE_RUN.txt')"
+    count: 1
+    why: B27 (David, 2026-10-26). A practice run's saved copies are called a practice run, in their names, on their pages and in the zip's note.
+  - file: service/tests/test_run_e2e.py
+    studio: "self.assertIn('REHEARSAL.txt', names)"
+    builder: "self.assertIn('PRACTICE_RUN.txt', names)"
+    count: 1
+    why: B27 (David, 2026-10-26). A practice run's saved copies are called a practice run, in their names, on their pages and in the zip's note.
+  - file: src/bridge/mockFiles.ts
+    studio: "REHEARSAL_ first when the run was a rehearsal (electron/main/export-names.ts)."
+    builder: "PRACTICE_RUN_ first when the run was a practice run (electron/main/export-names.ts; B27)."
+    count: 1
+    why: B27 (David, 2026-10-26). A practice run's saved copies are called a practice run, in their names, on their pages and in the zip's note.
+  - file: src/bridge/mockFiles.ts
+    studio: "return `${rehearsal ? 'REHEARSAL_' : ''}${p}"
+    builder: "return `${rehearsal ? 'PRACTICE_RUN_' : ''}${p}"
+    count: 1
+    why: B27 (David, 2026-10-26). A practice run's saved copies are called a practice run, in their names, on their pages and in the zip's note.
+  - file: service/README.md
+    studio: "(`REHEARSAL_…` for a rehearsal)"
+    builder: "(`PRACTICE_RUN_…` for a rehearsal, B27)"
+    count: 1
+    why: B27 (David, 2026-10-26), review Y-06. A practice run's zips are named PRACTICE_RUN_, which the sidecar's README and the captured replies now say.
+  - file: tests/fixtures/sidecar/replies.json
+    studio: "/exports/REHEARSAL_Vendor_Invoice_Triage_set_"
+    builder: "/exports/PRACTICE_RUN_Vendor_Invoice_Triage_set_"
+    count: 1
+    why: B27 (David, 2026-10-26), review Y-06. A practice run's zips are named PRACTICE_RUN_, which the sidecar's README and the captured replies now say.
+  - file: src/screens/results/record.ts
+    studio: "'Full draft stopped: interrupted, because PRD Builder or the Mac closed while it ran'"
+    builder: "'Full draft stopped: interrupted, because PRD Builder or the computer closed while it ran'"
+    count: 1
+    why: B31 (David, 2026-10-26). An interrupted draft was stopped by PRD Builder or the computer closing; PRD Builder runs on Windows too.
+  - file: src/bridge/mock.ts
+    studio: "      if (p.confirm_product !== s.product) throw refuse('confirm', 'Type the idea’s working name exactly to delete this session.')\n"
+    builder: "      if (p.confirm_product !== s.product) throw refuse('confirm', 'Type the idea’s working name exactly to delete this session.')\n      // As the sidecar: refused while a draft runs (purge.py), and a tombstone ends the record (sessions.py delete). Review Z-04.\n      if (runs.get(s.id)?.status === 'RUNNING') throw refuse('run_active', 'A draft is running for this session. Stop it before deleting the session.')\n      log(s.id, 'session_purged', { folder_removed: true })\n"
+    count: 1
+    why: Review Z-04 (B30). The browser build's mock refuses a delete while a draft runs and logs the tombstone, as the sidecar does, so the browser build shows what the desktop app does. The browser build only; the app's behaviour is the sidecar's.
+  - file: service/exports.py
+    studio: "raise ServiceError('no_shared_folder', 'Choose the shared folder in Settings first.')"
+    builder: "raise ServiceError('no_shared_folder', 'Choose the shared folder in Set up first.')"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/exports.py
+    studio: "raise ServiceError('shared_folder_missing', 'The shared folder chosen in Settings cannot be found. Check that it is '"
+    builder: "raise ServiceError('shared_folder_missing', 'The shared folder chosen in Set up cannot be found. Check that it is '"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/exports.py
+    studio: "warnings.append('No shared folder is chosen yet. Choose it in Settings first.')"
+    builder: "warnings.append('No shared folder is chosen yet. Choose it in Set up first.')"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/sessions.py
+    studio: "raise ServiceError('missing', \"Please give the operator's name (the person typing), or set it in Settings.\")"
+    builder: "raise ServiceError('missing', \"Please give the operator's name (the person typing), or set it in Set up.\")"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/decision.py
+    studio: "('unreadable', 'registrar_store_unreadable', 'The Registrar could not read its own store, so it refused to write. Check the store in Settings.'),"
+    builder: "('unreadable', 'registrar_store_unreadable', 'The Registrar could not read its own store, so it refused to write. Check the store in Set up.'),"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/decision.py
+    studio: "raise ServiceError('bad_setting', settings.IN_REPO + ' Choose another folder in Settings.')"
+    builder: "raise ServiceError('bad_setting', settings.IN_REPO + ' Choose another folder in Set up.')"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/decision.py
+    studio: "'folder in Settings. Nothing was recorded.' % type(e).__name__)"
+    builder: "'folder in Set up. Nothing was recorded.' % type(e).__name__)"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/decision.py
+    studio: "message=None if rec else 'The Registrar store chosen in Settings does not hold this record; it was written to another store.')"
+    builder: "message=None if rec else 'The Registrar store chosen in Set up does not hold this record; it was written to another store.')"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/threshold.py
+    studio: "'Settings, under Models file.',"
+    builder: "'Set up, under Models file.',"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/threshold.py
+    studio: "'bad_effort': 'The models file’s effort is not one the check can use. Choose the file again in Settings.',"
+    builder: "'bad_effort': 'The models file’s effort is not one the check can use. Choose the file again in Set up.',"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/threshold.py
+    studio: "'bad_input': 'The check could not read its request or the models file. Choose the models file again in Settings, '"
+    builder: "'bad_input': 'The check could not read its request or the models file. Choose the models file again in Set up, '"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/preflight.py
+    studio: "the one chosen in Settings, else PRD Builder's own (runsettings.models_file, D37); the real claude command (not"
+    builder: "the one chosen in Set up, else PRD Builder's own (runsettings.models_file, D37); the real claude command (not"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/preflight.py
+    studio: "out.append(('no_models', 'A live draft needs the file of approved models. Choose it in Settings, under Models file.', {}))"
+    builder: "out.append(('no_models', 'A live draft needs the file of approved models. Choose it in Set up, under Models file.', {}))"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/preflight.py
+    studio: "out.append(('bad_models', '%s Choose it again in Settings, under Models file.' % getattr(e, 'message', type(e).__name__), {}))"
+    builder: "out.append(('bad_models', '%s Choose it again in Set up, under Models file.' % getattr(e, 'message', type(e).__name__), {}))"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/preflight.py
+    studio: "'pinned (Gate 2). Choose another file in Settings, under Models file.'"
+    builder: "'pinned (Gate 2). Choose another file in Set up, under Models file.'"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/preflight.py
+    studio: "'Settings, under Models file.', {}))"
+    builder: "'Set up, under Models file.', {}))"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/preflight.py
+    studio: "out.append(('bad_effort', '%s Choose the file again in Settings, under Models file.' % e, {}))"
+    builder: "out.append(('bad_effort', '%s Choose the file again in Set up, under Models file.' % e, {}))"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/runs.py
+    studio: "raise ServiceError('bad_effort', '%s %s' % (e, 'Choose the file again in Settings, under Models file.' if mode == 'live'"
+    builder: "raise ServiceError('bad_effort', '%s %s' % (e, 'Choose the file again in Set up, under Models file.' if mode == 'live'"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: src/bridge/mock.ts
+    studio: "if (p && 'registrar_store' in p) throw refuse('read_only', 'The Registrar store is PRD Builder’s own, so it is not changed in Settings. Nothing was saved.')"
+    builder: "if (p && 'registrar_store' in p) throw refuse('read_only', 'The Registrar store is PRD Builder’s own, so it is not changed in Set up. Nothing was saved.')"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: src/bridge/mock.ts
+    studio: "if (p && field in p && p[field] !== '') throw refuse('pick_only', `PRD Builder sets ${what} only from the window that chooses it, so nothing was saved. Choose it in Settings.`)"
+    builder: "if (p && field in p && p[field] !== '') throw refuse('pick_only', `PRD Builder sets ${what} only from the window that chooses it, so nothing was saved. Choose it in Set up.`)"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: src/bridge/mock.ts
+    studio: "if (!settings.shared_folder) throw refuse('no_shared_folder', 'Choose the shared folder in Settings first.')"
+    builder: "if (!settings.shared_folder) throw refuse('no_shared_folder', 'Choose the shared folder in Set up first.')"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: electron/main/adapt.ts
+    studio: "if (field === 'registrar_store') throw { code: 'read_only', message: 'The Registrar store is PRD Builder’s own, so it is not changed in Settings. Nothing was saved.' }"
+    builder: "if (field === 'registrar_store') throw { code: 'read_only', message: 'The Registrar store is PRD Builder’s own, so it is not changed in Set up. Nothing was saved.' }"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: electron/main/adapt.ts
+    studio: "if (field in PICKED_ONLY && value !== '') throw { code: 'pick_only', message: `PRD Builder sets ${PICKED_ONLY[field]} only from the window that chooses it, so nothing was saved. Choose it in Settings.` }"
+    builder: "if (field in PICKED_ONLY && value !== '') throw { code: 'pick_only', message: `PRD Builder sets ${PICKED_ONLY[field]} only from the window that chooses it, so nothing was saved. Choose it in Set up.` }"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/tests/test_files_exports.py
+    studio: "'No shared folder is chosen yet. Choose it in Settings first.'])"
+    builder: "'No shared folder is chosen yet. Choose it in Set up first.'])"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/tests/test_runs_control.py
+    studio: "'again in Settings, under Models file.'))"
+    builder: "'again in Set up, under Models file.'))"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/tests/test_facts.py
+    studio: "self.assertEqual(lv['problems'][0], 'A live draft needs the file of approved models. Choose it in Settings, under Models file.')"
+    builder: "self.assertEqual(lv['problems'][0], 'A live draft needs the file of approved models. Choose it in Set up, under Models file.')"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/tests/test_facts.py
+    studio: "'another file in Settings, under Models file.'])"
+    builder: "'another file in Set up, under Models file.'])"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/tests/test_facts.py
+    studio: "self.assertIn('Choose it again in Settings', live('- a list\\n')['problems'][0])"
+    builder: "self.assertIn('Choose it again in Set up', live('- a list\\n')['problems'][0])"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/tests/test_facts.py
+    studio: "'remove the line. Choose the file again in Settings, under Models file.'])"
+    builder: "'remove the line. Choose the file again in Set up, under Models file.'])"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/tests/test_facts.py
+    studio: "'Settings, under Models file.'])"
+    builder: "'Set up, under Models file.'])"
+    count: 1
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: tests/fixtures/sidecar/replies.json
+    studio: "\"No shared folder is chosen yet. Choose it in Settings first.\""
+    builder: "\"No shared folder is chosen yet. Choose it in Set up first.\""
+    count: 2
+    why: B35 (David, 2026-10-26). The sidecar's messages name the screen Set up, as the screen is called (B7); PRD Studio's say Settings.
+  - file: service/runwatch.py
+    studio: "INTERRUPTED = ('The draft was interrupted: PRD Builder or the Mac stopped while it ran, and an interrupted draft is never picked '"
+    builder: "INTERRUPTED = ('The draft was interrupted: PRD Builder or the computer stopped while it ran, and an interrupted draft is never picked '"
+    count: 1
+    why: B35 (David, 2026-10-26), as B31(3) meant. An interrupted draft was stopped by PRD Builder or the computer; PRD Builder runs on Windows too.
+  - files:
+      - "fixtures/replay/reader_answers.md"
+      - "fixtures/replay/set/{{P}}_00_Index.md"
+      - "fixtures/replay/set/{{P}}_H_Hub.md"
+      - "fixtures/replay/set/{{P}}_Harness_Binding/binding.md"
+      - "fixtures/replay/set/{{P}}_M/AGENTS.md"
+      - "fixtures/replay/set/{{P}}_M/README.md"
+      - "fixtures/replay/set/{{P}}_M/specs/instruction/spec.md"
+      - "fixtures/replay/set/{{P}}_M/specs/no-decision/spec.md"
+      - "fixtures/replay/set/{{P}}_M/specs/verbatim/spec.md"
+      - "fixtures/replay/set/{{P}}_S1_Design_Record.md"
+      - "fixtures/replay/set/{{P}}_S2_Evaluation_Specification.md"
+      - "fixtures/replay/set/{{P}}_S3_Identity_Access_Security.md"
+      - "fixtures/replay/set/{{P}}_S4_Risk_Jurisdiction_Compliance.md"
+      - "fixtures/replay/set/{{P}}_S5_Operations.md"
+      - "fixtures/replay/set/{{P}}_S6_Iteration_Change_Record.md"
+      - "fixtures/replay/set/{{P}}_W0_Packet.md"
+    studio: "*Rehearsal: canned content from a replay;"
+    builder: "*Practice run: canned content from a replay;"
+    count: 1
+    why: B35 (David, 2026-10-26). A practice run's documents open with a practice-run line, as B27 names its saved copies; PRD Studio's say Rehearsal.
+  - file: service/rehearsal/build_fixture.py
+    studio: "MARK = ('*Rehearsal: canned content from a replay; no model wrote it, and it describes no real product.* '"
+    builder: "MARK = ('*Practice run: canned content from a replay; no model wrote it, and it describes no real product.* '"
+    count: 1
+    why: B35 (David, 2026-10-26). A practice run's documents open with a practice-run line, as B27 names its saved copies; PRD Studio's say Rehearsal.
+  - file: service/tests/test_rehearsal.py
+    studio: "line = b'*Rehearsal: canned content from a replay; no model wrote it, and it describes no real product.*'"
+    builder: "line = b'*Practice run: canned content from a replay; no model wrote it, and it describes no real product.*'"
+    count: 1
+    why: B35 (David, 2026-10-26). A practice run's documents open with a practice-run line, as B27 names its saved copies; PRD Studio's say Rehearsal.
+  - file: service/rehearsal/README.md
+    studio: "\"*Rehearsal: canned content from a replay; no model wrote it, and it describes no real product.*\" (tagged, so the"
+    builder: "\"*Practice run: canned content from a replay; no model wrote it, and it describes no real product.*\" (tagged, so the"
+    count: 1
+    why: B35 (David, 2026-10-26). A practice run's documents open with a practice-run line, as B27 names its saved copies; PRD Studio's say Rehearsal.
+  - file: src/screens/results/decision.ts
+    studio: "{ value: 'approved with conditions', label: 'Approved with conditions', means: 'The full draft can start, and the conditions travel with it.' },"
+    builder: "{ value: 'approved with conditions', label: 'Approved with conditions', means: 'The full draft can start; the conditions are shown with it on Draft and Files.' },"
+    count: 1
+    why: B35 (David, 2026-10-26). The conditions are shown with the full draft on Draft and Files, not written into its documents (review W-07).
+  - file: src/screens/results/decision.ts
+    studio: "{ value: 'returned', label: 'Returned', means: 'The session goes back to Tell us, with the reason, to revise.' }"
+    builder: "{ value: 'returned', label: 'Returned', means: 'Returns the draft with the reason, so the answers can be revised with the requester.' }"
+    count: 1
+    why: B77 (David, 2026-11-16, Decision review item D5). The option says what the preview says, that recording returns the draft with the reason; PRD Studio's wording stays.
+  - file: src/screens/results/decision.ts
+    studio: "  return { text: message || 'The Registrar didn’t record this. Nothing was written. Preview the record again, then record it.', openRecord: false }\n}\n"
+    builder: "  return { text: message || 'The Registrar didn’t record this. Nothing was written. Preview the record again, then record it.', openRecord: false }\n}\n\n/** B78 (David, 2026-11-16, Decision edit): who decided and on whose instruction are typed by whoever is at the keyboard,\n *  and PRD Builder cannot check them (the Registrar seals the record and checks its integrity, not identity). This is the\n *  app's own wording: the sealed record is not changed to carry it. */\nexport const NAMES_NOT_CHECKED = 'These names are not checked. Whoever is at this keyboard can type any name. The receipt and the Session record will say they were typed and not verified.'\nexport const NAMES_AS_TYPED = 'Names recorded as typed, not verified.'\nexport const NAMES_AS_TYPED_WHY = 'PRD Builder can’t check who decided or who gave the instruction. The Registrar keeps the record as it was typed.'\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Decision edit). The names are not checked; the form, receipt and Session record say so in the app's own words, and the sealed Registrar record is unchanged.
+  - file: src/screens/intake/words.ts
+    studio: "/** sessions.py MAX_ANSWER: the longest answer the sidecar keeps. */"
+    builder: "// The questions that need a real answer before the brief (B35; the Assembler's sufficiency.py CORE): these four unless a\n// document covers them, and question 6 always, since it is always put to the requester (ALWAYS_ASKED). A test holds both\n// lists to the Assembler's rules (tests/answer-hint.test.ts).\nexport const NEEDS_ANSWER = ['q1', 'q2', 'q4', 'q7'] as const\nexport const ALWAYS_ANSWERED = ['q6'] as const\n\n/** The line under a question's answer box (B41): the opening screen's rule, said on the question it applies to. `asked`:\n *  the document's way in, which asks what its document doesn't cover well enough. */\nexport function answerHint(qid: string, asked = false): string {\n  if ((ALWAYS_ANSWERED as readonly string[]).includes(qid)) return 'This one always needs a real answer.'\n  if ((NEEDS_ANSWER as readonly string[]).includes(qid)) {\n    return asked ? 'This one needs a real answer here.' : 'This one needs a real answer, unless a document you add covers it.'\n  }\n  return '“I don’t know” is a fine answer.'\n}\n\n/** sessions.py MAX_ANSWER: the longest answer the sidecar keeps. */"
+    count: 1
+    why: "B41 (David, 2026-10-27). Each question's hint says its own rule, from the opening screen's two lists (questions 1, 2, 4 and 7 need a real answer unless a document covers them; question 6 always does). PRD Studio's says \"I don't know\" is a fine answer on all ten."
+  - file: src/screens/intake/useAnswers.ts
+    studio: "    if ((move === 'next' && fixing) || move === 'done') { if (await saveTheRest(qid)) await makeBrief(started) }"
+    builder: "    const ends = (move === 'next' && fixing) || move === 'done'\n    // B43 (David, 2026-10-27): making the brief is the operator's own step, Make the brief, never a side effect. On the\n    // last screen, I don't know records the answer and stays, its words in the box, so leaving saves nothing over it.\n    if (ends && dontKnow) dispatch({ type: 'type', qid, text: recorded(draft) })\n    else if (ends) { if (await saveTheRest(qid)) await makeBrief(started) }"
+    count: 1
+    why: "B43 (David, 2026-10-27). Only Make the brief makes the brief. On the last question, and on a question opened from the threshold to fix, I don't know records the answer and stays; PRD Studio's also saves the other changed answers and makes the brief. That press now calls only sessions.saveAnswer; Make the brief still makes the same calls as PRD Studio's."
+  - file: service/settings.py
+    studio: "so it is kept in the `personal` table (kind operator_default), not in `settings`.\"\"\""
+    builder: "so it is kept in the `personal` table (kind operator_default), not in `settings`; so is the AI Governance Board member\nwho usually instructs this operator's decisions (B46, kind instructor_default), filled in at the Decision.\"\"\""
+    count: 1
+    why: "B46 (David, 2026-10-27). The AI Governance Board member who usually instructs this operator's decisions is a setting, kept as personal data with the operator's own name (kind instructor_default), and filled in at the Decision."
+  - file: service/settings.py
+    studio: "def operator_default(ctx):\n    r = ctx.store.one(\"SELECT name FROM personal WHERE session_id IS NULL AND kind = 'operator_default' ORDER BY id DESC LIMIT 1\")"
+    builder: "# The settings that are personal data (B46): each its own `personal` kind, with no session.\nPERSONAL = {'operator': ('operator_default', \"operator's name\"),\n            'board_member': ('instructor_default', \"AI Governance Board member's identifier\")}\n\n\ndef _personal_default(ctx, kind):\n    r = ctx.store.one(\"SELECT name FROM personal WHERE session_id IS NULL AND kind = ? ORDER BY id DESC LIMIT 1\", (kind,))"
+    count: 1
+    why: "B46 (David, 2026-10-27). The AI Governance Board member who usually instructs this operator's decisions is a setting, kept as personal data with the operator's own name (kind instructor_default), and filled in at the Decision."
+  - file: service/settings.py
+    studio: "    return r['name'] if r else None\n\n"
+    builder: "    return r['name'] if r else None\n\n\ndef operator_default(ctx):\n    return _personal_default(ctx, 'operator_default')\n\n"
+    count: 1
+    why: "B46 (David, 2026-10-27). The AI Governance Board member who usually instructs this operator's decisions is a setting, kept as personal data with the operator's own name (kind instructor_default), and filled in at the Decision."
+  - file: service/settings.py
+    studio: "    if key == 'operator':\n        return operator_default(ctx)"
+    builder: "    if key in PERSONAL:\n        return _personal_default(ctx, PERSONAL[key][0])"
+    count: 1
+    why: "B46 (David, 2026-10-27). The AI Governance Board member who usually instructs this operator's decisions is a setting, kept as personal data with the operator's own name (kind instructor_default), and filled in at the Decision."
+  - file: service/settings.py
+    studio: "    return {k: get_value(ctx, k) for k in ['operator'] + sorted(KEYS)}"
+    builder: "    return {k: get_value(ctx, k) for k in list(PERSONAL) + sorted(KEYS)}"
+    count: 1
+    why: "B46 (David, 2026-10-27). The AI Governance Board member who usually instructs this operator's decisions is a setting, kept as personal data with the operator's own name (kind instructor_default), and filled in at the Decision."
+  - file: service/settings.py
+    studio: "    if key == 'operator':\n        name = validate.one_line(value, \"operator's name\", required=False)"
+    builder: "    if key in PERSONAL:\n        kind, what = PERSONAL[key]\n        name = validate.one_line(value, what, required=False)"
+    count: 1
+    why: "B46 (David, 2026-10-27). The AI Governance Board member who usually instructs this operator's decisions is a setting, kept as personal data with the operator's own name (kind instructor_default), and filled in at the Decision."
+  - file: service/settings.py
+    studio: "            db.execute(\"DELETE FROM personal WHERE session_id IS NULL AND kind = 'operator_default'\")"
+    builder: "            db.execute(\"DELETE FROM personal WHERE session_id IS NULL AND kind = ?\", (kind,))"
+    count: 1
+    why: "B46 (David, 2026-10-27). The AI Governance Board member who usually instructs this operator's decisions is a setting, kept as personal data with the operator's own name (kind instructor_default), and filled in at the Decision."
+  - file: service/settings.py
+    studio: "                db.execute(\"INSERT INTO personal (session_id, kind, name, created_at) VALUES (NULL, 'operator_default', ?, ?)\", (name, now()))"
+    builder: "                db.execute(\"INSERT INTO personal (session_id, kind, name, created_at) VALUES (NULL, ?, ?, ?)\", (kind, name, now()))"
+    count: 1
+    why: "B46 (David, 2026-10-27). The AI Governance Board member who usually instructs this operator's decisions is a setting, kept as personal data with the operator's own name (kind instructor_default), and filled in at the Decision."
+  - file: service/sessions.py
+    studio: "def create(ctx, product, requester, business_line, door, operator=None, language='en', rehearsal=True):"
+    builder: "def create(ctx, product, requester, business_line, door, operator=None, language='en', rehearsal=True, decider=None,\n           decider_role=None):"
+    count: 1
+    why: "B46 (David, 2026-10-27). sessions.create takes who is expected to decide, optionally, kept as the session's personal data (kinds decider, decider_role) and removed with it; the decision still records only what is confirmed at the Decision."
+  - file: service/sessions.py
+    studio: "    business_line = validate.one_line(business_line, \"requester's business line\")"
+    builder: "    business_line = validate.one_line(business_line, \"requester's business line\")\n    # B46: who is expected to decide, if known at the start, filled in at the Decision. Personal data, kept with the\n    # session (and gone when it is deleted); the decision still records only what is confirmed there.\n    decider = validate.one_line(decider, \"name of the person who will decide\", required=False)\n    decider_role = validate.one_line(decider_role, \"role of the person who will decide\", required=False)"
+    count: 1
+    why: "B46 (David, 2026-10-27). sessions.create takes who is expected to decide, optionally, kept as the session's personal data (kinds decider, decider_role) and removed with it; the decision still records only what is confirmed at the Decision."
+  - file: service/sessions.py
+    studio: "            _add_person(db, sid, 'operator', operator)"
+    builder: "            _add_person(db, sid, 'operator', operator)\n            for kind, name in (('decider', decider), ('decider_role', decider_role)):\n                if name:\n                    _add_person(db, sid, kind, name)"
+    count: 1
+    why: "B46 (David, 2026-10-27). sessions.create takes who is expected to decide, optionally, kept as the session's personal data (kinds decider, decider_role) and removed with it; the decision still records only what is confirmed at the Decision."
+  - file: service/schema.sql
+    studio: "-- (schema 3: followup | review_dismissal, keyed by ref)."
+    builder: "-- (schema 3: followup | review_dismissal, keyed by ref; B46: decider | decider_role | instructor_default)."
+    count: 1
+    why: "B46 (David, 2026-10-27). The personal table's comment names the new kinds; no schema change, since kind is free text."
+  - file: service/schema.sql
+    studio: "  session_id TEXT REFERENCES sessions(id),        -- NULL only for operator_default (Settings)"
+    builder: "  session_id TEXT REFERENCES sessions(id),        -- NULL only for operator_default, instructor_default (Settings)"
+    count: 1
+    why: "B46 (David, 2026-10-27). The personal table's comment names the new kinds; no schema change, since kind is free text."
+  - file: service/tests/test_settings.py
+    studio: "        self.assertEqual(settings.get(self.ctx), {'operator': None, 'operator_role': '', 'registrar_store': str(self.ctx.home / 'registrar'),\n                                                  'view_mode': 'sharing'})"
+    builder: "        self.assertEqual(settings.get(self.ctx), {'operator': None, 'board_member': None, 'operator_role': '',\n                                                  'registrar_store': str(self.ctx.home / 'registrar'), 'view_mode': 'sharing'})"
+    count: 1
+    why: "B46 (David, 2026-10-27). The Board member default: kept in personal, not settings; one row; cleared by an empty value."
+  - file: service/tests/test_settings.py
+    studio: "        self.assertIsNone(settings.get_value(self.ctx, 'operator'))"
+    builder: "        self.assertIsNone(settings.get_value(self.ctx, 'operator'))\n\n    def test_board_member_default_lives_in_personal_not_settings(self):\n        # B46: the AI Governance Board member who usually instructs this operator's decisions, filled in at the Decision.\n        self.assertEqual(settings.set_value(self.ctx, 'board_member', '  aigb-dreed '), {'board_member': 'aigb-dreed'})\n        self.assertEqual(settings.get(self.ctx, 'board_member'), {'board_member': 'aigb-dreed'})\n        self.assertEqual(self.ctx.store.query('SELECT key FROM settings'), [])\n        self.assertEqual(self.ctx.store.query(\"SELECT kind, name FROM personal WHERE session_id IS NULL\"),\n                         [{'kind': 'instructor_default', 'name': 'aigb-dreed'}])\n        settings.set_value(self.ctx, 'board_member', 'aigb-mchen')  # a new one replaces the old, never two\n        self.assertEqual(self.ctx.store.query(\"SELECT name FROM personal WHERE kind = 'instructor_default'\"), [{'name': 'aigb-mchen'}])\n        with self.assertRaises(ServiceError):\n            settings.set_value(self.ctx, 'board_member', 'two\\nlines')\n        self.assertEqual(settings.set_value(self.ctx, 'board_member', 7), {'board_member': None})  # not text: none, as for the operator\n        settings.set_value(self.ctx, 'board_member', '')\n        self.assertIsNone(settings.get_value(self.ctx, 'board_member'))\n        self.assertIsNone(settings.operator_default(self.ctx))  # the operator's own default is a separate row"
+    count: 1
+    why: "B46 (David, 2026-10-27). The Board member default: kept in personal, not settings; one row; cleared by an empty value."
+  - file: service/tests/test_sessions.py
+    studio: "        self.assertEqual(new_session(self.ctx, operator=None)['people']['operator'], 'D. Default')"
+    builder: "        self.assertEqual(new_session(self.ctx, operator=None)['people']['operator'], 'D. Default')\n\n    def test_who_will_decide_is_kept_with_the_session_and_deleted_with_it(self):\n        # B46: known at the start, filled in at the Decision; personal data of the session, so deleting it removes them.\n        s = new_session(self.ctx, decider='  P. Nair ', decider_role='Business Owner')\n        self.assertEqual(s['people'], {'requester': 'A. Analyst', 'operator': 'O. Operator', 'decider': 'P. Nair',\n                                       'decider_role': 'Business Owner'})\n        self.assertEqual(new_session(self.ctx, decider='', decider_role=None)['people'], {'requester': 'A. Analyst', 'operator': 'O. Operator'})\n        with self.assertRaises(ServiceError):\n            new_session(self.ctx, decider='two\\nlines')\n        self.assertNotIn('decider_role', new_session(self.ctx, decider_role=7)['people'])  # not text: none, as for the operator\n        ev = sessions.events(self.ctx, s['session_id'])  # never in an event\n        self.assertNotIn('Nair', repr(ev['events']))\n        sessions.delete(self.ctx, s['session_id'])\n        self.assertEqual(self.ctx.store.one('SELECT COUNT(*) AS n FROM personal WHERE session_id = ?', (s['session_id'],))['n'], 0)\n        self.assertEqual(sessions.get(self.ctx, s['session_id'])['people'], {})"
+    count: 1
+    why: "B46 (David, 2026-10-27). Who will decide: kept with the session, never in an event, removed when the session is deleted."
+  - file: shared/bridge.ts
+    studio: "  operator: string"
+    builder: "  operator: string\n  /** B46: who is expected to decide, if said at Start; filled in at the Decision. */\n  decider?: string\n  decider_role?: string"
+    count: 1
+    why: "B46 (David, 2026-10-27). Settings carries board_member; a Session may carry decider and decider_role; sessions.create takes them."
+  - file: shared/bridge.ts
+    studio: "  details: boolean"
+    builder: "  details: boolean\n  /** B46: the AI Governance Board member who usually instructs this operator's decisions, filled in at the Decision. */\n  board_member: string"
+    count: 1
+    why: "B46 (David, 2026-10-27). Settings carries board_member; a Session may carry decider and decider_role; sessions.create takes them."
+  - file: shared/bridge.ts
+    studio: "  'sessions.create': { params: { product: string; requester: string; business_line: string; operator: string; door: Door; language?: string; rehearsal?: boolean }; result: Session; via: 'sidecar' }"
+    builder: "  'sessions.create': { params: { product: string; requester: string; business_line: string; operator: string; door: Door; language?: string; rehearsal?: boolean; decider?: string; decider_role?: string }; result: Session; via: 'sidecar' }"
+    count: 1
+    why: "B46 (David, 2026-10-27). Settings carries board_member; a Session may carry decider and decider_role; sessions.create takes them."
+  - file: electron/main/adapt.ts
+    studio: "    operator: str(people['operator']), language: s['language'],"
+    builder: "    operator: str(people['operator']), language: s['language'],\n    ...(people['decider'] ? { decider: str(people['decider']) } : {}), ...(people['decider_role'] ? { decider_role: str(people['decider_role']) } : {}),"
+    count: 1
+    why: "B46 (David, 2026-10-27). The adapter maps the sidecar's board_member setting and the session's decider and decider_role, and passes them to sessions.create."
+  - file: electron/main/adapt.ts
+    studio: "    density: (s['density'] ?? s['view_mode']) === 'working' ? 'working' : 'sharing', details: s['details'] === true }"
+    builder: "    density: (s['density'] ?? s['view_mode']) === 'working' ? 'working' : 'sharing', details: s['details'] === true,\n    board_member: str(s['board_member']) }"
+    count: 1
+    why: "B46 (David, 2026-10-27). The adapter maps the sidecar's board_member setting and the session's decider and decider_role, and passes them to sessions.create."
+  - file: electron/main/adapt.ts
+    studio: "      operator: p.operator, door: p.door, language: p.language ?? 'en', rehearsal: p.rehearsal ?? true })) as Raw)"
+    builder: "      operator: p.operator, door: p.door, language: p.language ?? 'en', rehearsal: p.rehearsal ?? true,\n      ...(p.decider ? { decider: p.decider } : {}), ...(p.decider_role ? { decider_role: p.decider_role } : {}) })) as Raw)"
+    count: 1
+    why: "B46 (David, 2026-10-27). The adapter maps the sidecar's board_member setting and the session's decider and decider_role, and passes them to sessions.create."
+  - file: src/bridge/mock.ts
+    studio: "    shared_folder: '', models_file: '', cost_ceiling_tokens: 1_500_000, density: 'sharing', details: false"
+    builder: "    shared_folder: '', models_file: '', cost_ceiling_tokens: 1_500_000, density: 'sharing', details: false, board_member: 'aigb-dreed'"
+    count: 1
+    why: "B46 (David, 2026-10-27). The mock keeps the same fields: a Board member in its settings, who will decide on a session it creates."
+  - file: src/bridge/mock.ts
+    studio: "        rehearsal: p.rehearsal ?? true, answers: [], sources: [], decision_state: 'none'"
+    builder: "        rehearsal: p.rehearsal ?? true, answers: [], sources: [], decision_state: 'none',\n        ...(p.decider?.trim() ? { decider: p.decider.trim() } : {}), ...(p.decider_role?.trim() ? { decider_role: p.decider_role.trim() } : {})"
+    count: 1
+    why: "B46 (David, 2026-10-27). The mock keeps the same fields: a Board member in its settings, who will decide on a session it creates."
+  - file: src/bridge/mockSeed.ts
+    studio: "  if (q.has('newuser')) t.patchSettings({ operator_name: '', operator_role: '' })"
+    builder: "  if (q.has('newuser')) t.patchSettings({ operator_name: '', operator_role: '', board_member: '' })"
+    count: 1
+    why: "B46 (David, 2026-10-27). The seeded session names who will decide (Priya Nair, Business Owner, the seeded decision's approver); newuser clears the Board member with the operator."
+  - file: src/bridge/mockSeed.ts
+    studio: "    business_line: 'Occupier Services', operator: 'David Reed', language: 'en', door: 'interview', stop, status: stop === 'files' ? 'complete' : 'open',"
+    builder: "    business_line: 'Occupier Services', operator: 'David Reed', decider: 'Priya Nair', decider_role: 'Business Owner', language: 'en', door: 'interview', stop, status: stop === 'files' ? 'complete' : 'open',"
+    count: 1
+    why: "B46 (David, 2026-10-27). The seeded session names who will decide (Priya Nair, Business Owner, the seeded decision's approver); newuser clears the Board member with the operator."
+  - file: tests/fixtures/sidecar/replies.json
+    studio: "    \"operator\": null,"
+    builder: "    \"operator\": null,\n    \"board_member\": null,"
+    count: 1
+    why: "B46 (David, 2026-10-27). settings.get now answers board_member too (null when unset); added to the three recorded replies rather than re-recorded, so the recording keeps its first environment."
+  - file: tests/fixtures/sidecar/replies.json
+    studio: "   \"label\": \"settings after\",\n   \"method\": \"settings.get\",\n   \"params\": {},\n   \"result\": {\n    \"operator\": \"O. Operator\","
+    builder: "   \"label\": \"settings after\",\n   \"method\": \"settings.get\",\n   \"params\": {},\n   \"result\": {\n    \"operator\": \"O. Operator\",\n    \"board_member\": null,"
+    count: 1
+    why: "B46 (David, 2026-10-27). settings.get now answers board_member too (null when unset); added to the three recorded replies rather than re-recorded, so the recording keeps its first environment."
+  - file: tests/fixtures/sidecar/replies.json
+    studio: "   \"label\": \"settings with runs\",\n   \"method\": \"settings.get\",\n   \"params\": {},\n   \"result\": {\n    \"operator\": \"O. Operator\","
+    builder: "   \"label\": \"settings with runs\",\n   \"method\": \"settings.get\",\n   \"params\": {},\n   \"result\": {\n    \"operator\": \"O. Operator\",\n    \"board_member\": null,"
+    count: 1
+    why: "B46 (David, 2026-10-27). settings.get now answers board_member too (null when unset); added to the three recorded replies rather than re-recorded, so the recording keeps its first environment."
+  - file: src/screens/results/record.ts
+    studio: "// what was said; the answers themselves are shown separately, word for word.\nimport type { SessionEvent } from '../../../shared/bridge'\n\n"
+    builder: "// what was said; the answers themselves are shown separately, word for word.\nimport type { RunProgress, SessionEvent } from '../../../shared/bridge'\nimport { usd } from './format'\n\n"
+    count: 1
+    why: "Viewer and Record UX pass: a run's end says how long it ran and what it cost (runNote), from the run's own figures. PRD Studio is frozen by EX-03 (g)d."
+  - file: src/screens/results/record.ts
+    studio: "\nexport interface TimelineEntry { key: string; ts: string; label: string; events: SessionEvent[]; mark?: 'stopped' | 'failed' }\n\n"
+    builder: "\nexport interface TimelineEntry { key: string; ts: string; label: string; events: SessionEvent[]; mark?: 'stopped' | 'failed'; note?: string }\n\nexport type RunFigures = Pick<RunProgress, 'attempt' | 'status' | 'elapsed_s' | 'cost_usd' | 'cost_known'>\nconst END_KINDS = ['run_completed', 'run_ended', 'run_stopped']\n\n/** How long a run took and what it cost, said under the line that ends it, so a past attempt can be read without\n *  opening Files. The run's own figures (runs.status, the latest attempt) when they are for this attempt; else the time\n *  from the start of the same attempt and the cost the Assembler recorded with its end. Cost is at list price; a part\n *  that is not known is left out. */\nexport function runNote(events: readonly SessionEvent[], end: SessionEvent, run?: RunFigures | null): string | undefined {\n  if (!END_KINDS.includes(end.kind)) return undefined\n  const mine = run && run.attempt === end.payload['attempt'] && run.status !== 'RUNNING' ? run : undefined\n  const starts = events.filter((e) => e.kind === 'run_started' && e.seq < end.seq)\n  const start = [...starts].reverse().find((e) => e.payload['attempt'] === end.payload['attempt']) ?? starts[starts.length - 1]\n  const seconds = mine ? mine.elapsed_s : start ? (Date.parse(end.ts) - Date.parse(start.ts)) / 1000 : NaN\n  const parts: string[] = []\n  // An interrupted run's end is written when PRD Builder next started, not when the run stopped, so no time is said for it.\n  const interrupted = end.kind === 'run_ended' && end.payload['status'] === 'interrupted'\n  if (!interrupted && Number.isFinite(seconds) && seconds >= 0) {\n    const m = Math.round(seconds / 60)\n    parts.push(seconds < 60 ? 'Ran for under a minute' : m >= 120 ? `Ran for ${Math.floor(m / 60)} hours ${m % 60} minutes` : `Ran for ${m} minute${m === 1 ? '' : 's'}`)\n  }\n  const cost = mine ? (mine.cost_known === false ? undefined : mine.cost_usd) : end.payload['cost_usd']\n  if (mine?.cost_known === false) parts.push('cost unavailable')\n  else if (typeof cost === 'number') parts.push(cost === 0 ? 'no charge' : `cost ${usd(cost)} at list price`)\n  return parts.length ? `${parts.join(', ')}.` : undefined\n}\n\n"
+    count: 1
+    why: "Viewer and Record UX pass: a run's end says how long it ran and what it cost (runNote), from the run's own figures. PRD Studio is frozen by EX-03 (g)d."
+  - file: src/screens/results/record.ts
+    studio: "/** Consecutive answers with nothing to note fold into one line; everything else keeps its own. */\nexport function timeline(events: readonly SessionEvent[]): TimelineEntry[] {\n  const groups: SessionEvent[][] = []\n"
+    builder: "/** Consecutive answers with nothing to note fold into one line; everything else keeps its own. */\nexport function timeline(events: readonly SessionEvent[], figures?: RunFigures | null): TimelineEntry[] {\n  const groups: SessionEvent[][] = []\n"
+    count: 1
+    why: "Viewer and Record UX pass: a run's end says how long it ran and what it cost (runNote), from the run's own figures. PRD Studio is frozen by EX-03 (g)d."
+  - file: src/screens/results/record.ts
+    studio: "    const first = g[0]!\n    if (g.length === 1) { const mark = eventMark(first); return { key: String(first.seq), ts: first.ts, label: eventLabel(first), events: g, ...(mark ? { mark } : {}) } }\n    const nums = g.map((e) => Number(qn(e.payload['qid'])))\n"
+    builder: "    const first = g[0]!\n    if (g.length === 1) {\n      const mark = eventMark(first)\n      const note = runNote(events, first, figures)\n      return { key: String(first.seq), ts: first.ts, label: eventLabel(first), events: g, ...(mark ? { mark } : {}), ...(note ? { note } : {}) }\n    }\n    const nums = g.map((e) => Number(qn(e.payload['qid'])))\n"
+    count: 1
+    why: "Viewer and Record UX pass: a run's end says how long it ran and what it cost (runNote), from the run's own figures. PRD Studio is frozen by EX-03 (g)d."
+  - file: src/bridge/mockFiles.ts
+    studio: "\n/** The reader test's results, as the Assembler writes them: an answer that quotes a tag, \"[draft \u2014 verify]\". */\nexport const readerReport = (): string =>\n  JSON.stringify({ questions: 15, answered: 10, answers: [{ id: 'R7', answer: 'Mappings are given by name, each \"[draft \u2014 verify]\", and two cells are blank (S3.4).' }] }, null, 2)\n\n"
+    builder: "\n/** The reader test's results, in the shape the Assembler writes (reader_test.json): 15 questions, each with the section it\n *  maps to, the fresh reader's answer and a verdict (answered, uncertain or missing), and the defects. */\ntype ReaderQ = { id: number; role: string; question: string; section: string; answer: string; verdict: 'answered' | 'uncertain' | 'missing' }\nconst READER_Q: readonly ReaderQ[] = [\n  { id: 1, role: 'BTL', question: 'What does this product do, in one sentence, and what does it never do?', section: 'H3/H9', answer: 'It reads the contractor bids for one project and drafts a side-by-side comparison. It never awards a contract (INV-1).', verdict: 'answered' },\n  { id: 2, role: 'BTL', question: 'What is the measurable objective of this release, and how will we know it was met?', section: 'H3/H11', answer: 'Five drafted objectives, tested by TF-01 to TF-17.', verdict: 'answered' },\n  { id: 3, role: 'BTL', question: 'Who owns the product, and who decides when it changes?', section: 'H1/H12', answer: 'The Business Owner owns it; the AI Product Owner decides changes.', verdict: 'answered' },\n  { id: 4, role: 'BTL', question: 'What does a run cost, and who pays?', section: 'S5.5/S2.6', answer: '**This can\u2019t be answered.** No cost, token, volume or budget figure exists anywhere in the set (S5.5 \"Unit cost: not stated in source\"). Cost per task is to be measured alongside accuracy (S2.6).', verdict: 'uncertain' },\n  { id: 5, role: 'architect', question: 'How is a change to a prompt, model or threshold approved and rolled back?', section: 'S6.2/S6.3', answer: 'Approval is described (S6.2) but the rollback test is a draft. Mappings are given by name, each \"[draft \u2014 verify]\", and two cells are blank (S6.3).', verdict: 'uncertain' },\n  { id: 6, role: 'compliance', question: 'Which jurisdictions apply, and what applies in each?', section: 'S4.2', answer: '**This can\u2019t be answered.** No geography is given anywhere. S4.2 has one row, \"Launch geography \u2014 not stated\".', verdict: 'missing' }\n]\nexport const readerReport = (): string => {\n  const questions: ReaderQ[] = [...READER_Q, ...Array.from({ length: 9 }, (_, i) => ({ id: i + 7, role: 'architect', question: `Question ${i + 7} of the reader test`, section: `S${(i % 6) + 1}`, answer: 'Answered from the set.', verdict: 'answered' as const }))]\n  const defects = questions.filter((q) => q.verdict !== 'answered').map((q) => ({ question: q.id, section: q.section, verdict: q.verdict }))\n  return JSON.stringify({\n    model_id: 'claude-opus-5-5', mode: 'claude-code', isolation: 'fresh claude -p process; stdin = set + questions; no tools; empty working directory',\n    questions, defects, defect_count: defects.length, usage: { tokens_in: 55200, tokens_out: 11924, cache_read: 7368, cost_usd: 0.68 }\n  }, null, 2)\n}\n\n"
+    count: 1
+    why: "Viewer UX pass: the mock reader_test.json has the Assembler's real shape (questions with verdicts), so the reader test results page can be checked. PRD Studio is frozen by EX-03 (g)d."
+  - file: src/screens/intake/flow.ts
+    studio: "import { BREAKS_HEADING, BREAKS_TABLE, DONT_KNOW, MAX_ANSWER } from './words'\n"
+    builder: "import { DONT_KNOW, MAX_ANSWER } from './words'\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Tell us edit). The heading and table refusals are gone, so their words are not imported; PRD Studio is frozen (EX-03 (g)d).
+  - file: src/screens/intake/flow.ts
+    studio: "(D29: they would break the intake record; or too long)"
+    builder: "(too long)"
+    count: 1
+    why: B78 (David, 2026-11-16, Tell us edit). The same, in the comment on Flow.blocked.
+  - file: src/screens/intake/flow.ts
+    studio: "export const NO_FLAGS: CheckResult = { dont_know: true, judgment: false, t6: false, instruction_like: false, heading_like: false, breaks_table: false, messages: [] }\n\n/** Why the sidecar would refuse to save these words (D29), in its own words where it gave them; else undefined. */\nexport function breakMessage(r: CheckResult): string | undefined {\n  if (!r.heading_like && !r.breaks_table) return undefined\n  const said = r.messages.filter((m) => /intake record/i.test(m))\n  return said.length ? said.join(' ') : [r.heading_like && BREAKS_HEADING, r.breaks_table && BREAKS_TABLE].filter(Boolean).join(' ')\n}\n\n"
+    builder: "export const NO_FLAGS: CheckResult = { dont_know: true, judgment: false, t6: false, instruction_like: false, messages: [] }\n\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Tell us edit). A check no longer reports heading_like or breaks_table, and breakMessage (the refusal's words) is removed.
+  - file: service/effort.py
+    studio: "# reader test, from its cost ledger.\n"
+    builder: "# reader test, from its cost ledger. `cost_usd`: the top of the cost in dollars, which the confirm screen compares with\n# the spending cap. High (B78, the level PRD Builder's models file pins): no row, nothing was measured at it.\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). The effort table carries cost_usd for the spending-cap warning and the documents run (one measured run); PRD Studio is frozen (EX-03 (g)d).
+  - file: service/effort.py
+    studio: "    'medium': {'minutes': 20, 'minutes_to': 22, 'cost': 'about $6–7',\n"
+    builder: "    'medium': {'minutes': 20, 'minutes_to': 22, 'cost': 'about $6–7', 'cost_usd': 7,\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). The effort table carries cost_usd for the spending-cap warning and the documents run (one measured run); PRD Studio is frozen (EX-03 (g)d).
+  - file: service/effort.py
+    studio: "    'xhigh': {'minutes': 70, 'cost': 'about $19', 'basis': 'estimated from one run on the interview door, 1 October',\n"
+    builder: "    'xhigh': {'minutes': 70, 'cost': 'about $19', 'cost_usd': 19, 'basis': 'estimated from one run on the interview door, 1 October',\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). The effort table carries cost_usd for the spending-cap warning and the documents run (one measured run); PRD Studio is frozen (EX-03 (g)d).
+  - file: service/effort.py
+    studio: "              'estimated': True},\n}\n"
+    builder: "              'estimated': True},\n}\n# What a draft from uploaded documents (the document and combined doors) takes (B78, David, 2026-11-16): the one run\n# there is, the Project Harbor run, at medium effort: 45.5 minutes and $17.31, stopped at the reader test before it\n# finished. `quote`: David's words for it, about twice the interview figure and $20 or more (the run stopped before the repair, the\n# final stage and the reader finished, so its figure is a floor); `quote_usd`: that floor, in dollars, for the spending cap. It is said of every level, as one run at medium is all there is; nothing is measured at\n# high, and a draft at high is not expected to take less.\nDOCUMENTS = {'level': 'medium', 'minutes': 45.5, 'cost_usd': 17.31, 'finished': False,\n             'quote': 'can take about twice as long and cost $20 or more', 'quote_usd': 20,\n             'basis': 'one measured run: 45.5 minutes and $17.31 at medium effort, which stopped before it finished; not measured at high effort'}\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). The effort table carries cost_usd for the spending-cap warning and the documents run (one measured run); PRD Studio is frozen (EX-03 (g)d). Also B78 (David, 2026-11-16, review fixes), the documents quote is a floor (the run stopped before the repair, the final stage and the reader finished).
+  - file: service/effort.py
+    studio: "           'check': dict(CHECK[level]) if level in CHECK else None}\n"
+    builder: "           'check': dict(CHECK[level]) if level in CHECK else None}\n    if level:\n        out['documents'] = dict(DOCUMENTS)\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). The effort table carries cost_usd for the spending-cap warning and the documents run (one measured run); PRD Studio is frozen (EX-03 (g)d).
+  - file: service/effort.py
+    studio: "    return {'levels': list(LEVELS), 'expected': EXPECTED, 'check': CHECK,\n"
+    builder: "    return {'levels': list(LEVELS), 'expected': EXPECTED, 'check': CHECK, 'documents': DOCUMENTS,\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). The effort table carries cost_usd for the spending-cap warning and the documents run (one measured run); PRD Studio is frozen (EX-03 (g)d).
+  - file: service/models.live.yaml
+    studio: "# effort (D41): the Assembler passes it to every stage, repair and the reader as --effort. medium is the level of the\n# one measured live run (27 September: about 20 minutes and $6-7). Without it every call uses Claude Code's own\n# setting; on 1 October that was xhigh, and the stages took about three times as long and cost about three times as much.\neffort: medium\n"
+    builder: "# effort (D41): the Assembler passes it to every stage, repair and the reader as --effort. high (B78, David, 2026-11-16;\n# it was medium, the level of the one measured interview run on 27 September: about 20 minutes and $6-7). Nothing has been\n# measured at high yet, so the screens say so; expect more than at medium. Without the line every call uses Claude Code's\n# own setting; on 1 October that was xhigh, and the stages took about three times as long and cost about three times as much.\neffort: high\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: service/rehearsal/models.rehearsal.yaml
+    studio: "# effort: the level PRD Builder's live file pins (D41), so a rehearsal passes --effort as a live draft does; the stub\n# ignores it.\n"
+    builder: "# effort (D41): a rehearsal passes --effort as a live draft does; the stub ignores it. Left at medium when PRD Builder's\n# live file moved to high (B78): the stub runs nothing, so the level changes nothing here, and the rehearsal's tests\n# and recorded runs are medium's.\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: service/tests/test_effort.py
+    studio: "                         {'level': 'medium', 'from': 'models', 'expected': {'minutes': 20, 'minutes_to': 22, 'cost': 'about $6–7', 'estimated': False,\n"
+    builder: "                         {'level': 'medium', 'from': 'models', 'expected': {'minutes': 20, 'minutes_to': 22, 'cost': 'about $6–7', 'cost_usd': 7, 'estimated': False,\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: service/tests/test_effort.py
+    studio: "                          'check': {'seconds': 15, 'cost': 'about 4 cents', 'basis': 'measured once on the interview door, 3 October', 'estimated': False}})\n"
+    builder: "                          'check': {'seconds': 15, 'cost': 'about 4 cents', 'basis': 'measured once on the interview door, 3 October', 'estimated': False},\n                          'documents': {'level': 'medium', 'minutes': 45.5, 'cost_usd': 17.31, 'quote': 'can take about twice as long and cost $20 or more',\n                                       'quote_usd': 20, 'finished': False,\n                                       'basis': 'one measured run: 45.5 minutes and $17.31 at medium effort, which stopped before it finished; not measured at high effort'}})\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: service/tests/test_effort.py
+    studio: "                         {'level': 'xhigh', 'from': 'claude_code', 'expected': {'minutes': 70, 'cost': 'about $19', 'estimated': True,\n"
+    builder: "                         {'level': 'xhigh', 'from': 'claude_code', 'expected': {'minutes': 70, 'cost': 'about $19', 'cost_usd': 19, 'estimated': True,\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: service/tests/test_effort.py
+    studio: "                          'check': None})\n        self.assertEqual(effort.for_models({'effort': 'high'}, ['m']), {'level': 'high', 'from': 'models', 'expected': None, 'check': None})\n"
+    builder: "                          'check': None, 'documents': {'level': 'medium', 'minutes': 45.5, 'cost_usd': 17.31, 'quote': 'can take about twice as long and cost $20 or more',\n                                       'quote_usd': 20, 'finished': False,\n                                       'basis': 'one measured run: 45.5 minutes and $17.31 at medium effort, which stopped before it finished; not measured at high effort'}})\n        # B78: high has no row (nothing measured at it); the documents figure is one run, at medium, whatever the level.\n        high = effort.for_models({'effort': 'high'}, ['m'])\n        self.assertEqual((high['level'], high['from'], high['expected'], high['check']), ('high', 'models', None, None))\n        self.assertEqual(high['documents']['quote_usd'], 20)\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: service/tests/test_effort.py
+    studio: "    def test_both_models_files_pin_medium(self):\n        self.assertEqual(effort.of_models(runsettings.read_models(str(runsettings.DEFAULT_MODELS))), 'medium')\n"
+    builder: "    def test_documents_quote_is_one_measured_run_never_a_row_for_each_level(self):\n        d = effort.DOCUMENTS\n        self.assertEqual((d['minutes'], d['cost_usd'], d['level'], d['finished']), (45.5, 17.31, 'medium', False))\n        self.assertIn('$20 or more', d['quote'])  # a floor: the run stopped before it finished\n        self.assertIn('not measured at high effort', d['basis'])\n        self.assertIn('stopped', d['basis'])\n        self.assertTrue(all('documents' in effort.describe(l, 'models') for l in effort.LEVELS))\n        self.assertNotIn('documents', effort.describe(None, 'unknown'))  # no level, nothing to say it of\n\n    def test_every_measured_row_names_the_most_it_costs_in_dollars(self):\n        # The confirm screen compares it with the spending cap; a row without it would never warn.\n        self.assertEqual({k: v['cost_usd'] for k, v in effort.EXPECTED.items()}, {'medium': 7, 'xhigh': 19})\n        self.assertNotIn('high', effort.EXPECTED)  # B78: not measured at high\n\n    def test_the_default_models_file_pins_high_and_the_rehearsal_file_medium(self):\n        self.assertEqual(effort.of_models(runsettings.read_models(str(runsettings.DEFAULT_MODELS))), 'high')\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/bridge/fixtures/effort.json
+    studio: "      \"cost\": \"about $6–7\",\n"
+    builder: "      \"cost\": \"about $6–7\",\n      \"cost_usd\": 7,\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/bridge/fixtures/effort.json
+    studio: "      \"cost\": \"about $19\",\n"
+    builder: "      \"cost\": \"about $19\",\n      \"cost_usd\": 19,\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/bridge/fixtures/effort.json
+    studio: "      \"estimated\": false\n    }\n"
+    builder: "      \"estimated\": false\n    }\n  },\n  \"documents\": {\n    \"level\": \"medium\",\n    \"minutes\": 45.5,\n    \"cost_usd\": 17.31,\n    \"finished\": false,\n    \"quote\": \"can take about twice as long and cost $20 or more\",\n    \"quote_usd\": 20,\n    \"basis\": \"one measured run: 45.5 minutes and $17.31 at medium effort, which stopped before it finished; not measured at high effort\"\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/bridge/mockEffort.ts
+    studio: "const CHECK = table.check as Partial<Record<EffortLevel, NonNullable<Effort['check']>>>\n"
+    builder: "const CHECK = table.check as Partial<Record<EffortLevel, NonNullable<Effort['check']>>>\nconst DOCUMENTS = table.documents as NonNullable<Effort['documents']>\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/bridge/mockEffort.ts
+    studio: "  if (c) out.check = { ...c }\n"
+    builder: "  if (c) out.check = { ...c }\n  if (level) out.documents = { ...DOCUMENTS }  // one measured run, said at every level (B78)\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/bridge/mockEffort.ts
+    studio: "// PRD Builder's own models file and the rehearsal file pin medium. The models file the mock \"chooses\" in Settings sets\n// none, so a live draft would use Claude Code's own setting: xhigh, as on the computer of the 1 October run.\nexport const OWN_EFFORT = effortOf('medium', 'models')\n"
+    builder: "// PRD Builder's own models file pins high (B78), the rehearsal file medium. The models file the mock \"chooses\" in Settings\n// sets none, so a live draft would use Claude Code's own setting: xhigh, as on the computer of the 1 October run.\nexport const OWN_EFFORT = effortOf('high', 'models')\nexport const REHEARSAL_EFFORT = effortOf('medium', 'models')\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/bridge/mockSeed.ts
+    studio: "//              decision is on (D45), as after PR #26 (with draft)\n"
+    builder: "//              decision is on (D45), as after PR #26 (with draft)\n//   docs       the session is on the combined door, made from documents and answers (B78: its quote is the documents run's)\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/bridge/mockSeed.ts
+    studio: "import { CHOSEN_EFFORT, OWN_EFFORT } from './mockEffort'\n"
+    builder: "import { CHOSEN_EFFORT, REHEARSAL_EFFORT } from './mockEffort'\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/bridge/mockSeed.ts
+    studio: "    business_line: 'Occupier Services', operator: 'David Reed', decider: 'Priya Nair', decider_role: 'Business Owner', language: 'en', door: 'interview', stop, status: stop === 'files' ? 'complete' : 'open',\n    created_at: created, updated_at: created, rehearsal, answers, sources: [], decision_state: 'none'\n"
+    builder: "    business_line: 'Occupier Services', operator: 'David Reed', decider: 'Priya Nair', decider_role: 'Business Owner', language: 'en', door: q.has('docs') ? 'combined' : 'interview', stop, status: stop === 'files' ? 'complete' : 'open',\n    created_at: created, updated_at: created, rehearsal, answers, decision_state: 'none',\n    sources: q.has('docs') ? [{ id: 'sources/pulse-request.docx', role: 'source', name: 'pulse-request.docx', bytes: 18_432, sha256: 'c0ffee'.repeat(10) + 'c0ff', personal: true, shareable: false }] : []\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/bridge/mockSeed.ts
+    studio: "  t.log(s.id, 'session_created', { door: 'interview', rehearsal })\n"
+    builder: "  t.log(s.id, 'session_created', { door: s.door, rehearsal })\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/bridge/mockSeed.ts
+    studio: "    run.effort = rehearsal ? OWN_EFFORT : CHOSEN_EFFORT\n"
+    builder: "    run.effort = rehearsal ? REHEARSAL_EFFORT : CHOSEN_EFFORT\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/screens/results/effort.ts
+    studio: "import type { Effort, RunMode } from '../../../shared/bridge'\n"
+    builder: "import type { Door, Effort, RunMode } from '../../../shared/bridge'\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/screens/results/effort.ts
+    studio: "/** \"about 20 minutes and about $6–7 at list price\", or undefined when that effort has not been measured. */\nexport function takes(e?: Effort): string | undefined {\n"
+    builder: "/** B78: whether a session's draft is made from uploaded documents, which is what its door says: the document and the\n *  combined doors. On the interview and form doors the draft is made from answers only. */\nexport const hasDocuments = (door?: Door): boolean => door === 'document' || door === 'combined'\n\n/** B78 review: once a session exists, what its draft is made from is the documents it holds, not the door it started on\n *  (a person can add a document on Start, cancel the window and answer the questions: door combined, no file). Only\n *  Start, where no file exists yet, goes by the door. */\nexport const holdsDocuments = (s?: { sources?: readonly unknown[] }): boolean => (s?.sources?.length ?? 0) > 0\n\n/** What a draft from documents takes, in the sidecar's words, or undefined when it does not say (no level, or an older\n *  sidecar). The figures are one measured run, at medium effort; `basis` says so and that it stopped before finishing. */\nfunction documentsTakes(e?: Effort): string | undefined {\n  return e?.level && e.documents ? `it ${e.documents.quote} at list price (${e.documents.basis})` : undefined\n}\n\n/** \"about 20 minutes and about $6–7 at list price\", or undefined when that effort has not been measured. With documents\n *  (B78): \"it can take about twice as long and cost $20 or more at list price (one measured run, …)\". */\nexport function takes(e?: Effort, documents = false): string | undefined {\n  if (documents && documentsTakes(e)) return documentsTakes(e)\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d). Also B78 (David, 2026-11-16, review fixes), a session draws its quote from the documents it holds, not its door.
+  - file: src/screens/results/effort.ts
+    studio: "  return e?.expected ? `about ${minutesOf(e.expected)} minutes and ${e.expected.cost} at list price${estimated(e)}` : undefined\n}\n\n"
+    builder: "  return e?.expected ? `about ${minutesOf(e.expected)} minutes and ${e.expected.cost} at list price${estimated(e)}` : undefined\n}\n\n/** Set up's line for what documents change (B78), whatever the session; undefined when the sidecar does not say. */\nexport function documentsSentence(e?: Effort): string | undefined {\n  const d = documentsTakes(e)\n  return d ? `With documents ${d}.` : undefined\n}\n\n/** B78: the most, in dollars, a live draft of this kind is quoted at, which the spending cap is compared with; undefined\n *  when no measured or estimated figure is behind it (high effort with answers only). */\nexport function quoteUsd(e: Effort | undefined, documents: boolean): number | undefined {\n  return documents && e?.level && e.documents ? e.documents.quote_usd : e?.expected?.cost_usd\n}\n\n/** Whether the quote is above the spending cap: a live draft stops once its cost reaches the cap (C-0088). */\nexport function overCap(e: Effort | undefined, documents: boolean, cap: number): boolean {\n  const q = quoteUsd(e, documents)\n  return q !== undefined && q > cap\n}\n\n/** The live confirmation's warning when the quote is above the cap (B78). */\nexport const capWarning = (cap: number): string =>\n  `This draft can cost more than your cap of $${cap}, so it may stop before it finishes. Raise the cap in Set up first.`\n\n/** Above medium, with no measured row (high, max): said so, and that it is expected to take more (B78). */\nexport const aboveMedium = (level?: string): boolean => level === 'high' || level === 'max'\n\n/** B78 review: no figure is known (high or max, answers only) while medium already costs $6–7, so a cap such as the\n *  default $10 cannot be said to be enough. The warning says so plainly instead of staying silent. */\nexport const unknownOverCap = (e: Effort | undefined, documents: boolean): boolean => quoteUsd(e, documents) === undefined && aboveMedium(e?.level)\n\n/** The warning for that case: no figure to compare, so it says the cost has not been measured. */\nexport const unknownCapWarning = (cap: number, level?: string): string =>\n  `This draft may cost more than your cap of $${cap} and could stop before it finishes. Its cost at ${level ?? 'this'} effort has not been measured.`\n\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d). Also B78 (David, 2026-11-16, review fixes), no figure above medium effort says the cost is not measured against the cap.
+  - file: src/screens/results/effort.ts
+    studio: " *  read yet, or it could not be), that it is not known yet, never Claude Code's own setting (D60). */\n"
+    builder: " *  read yet, or it could not be), that it is not known yet, never Claude Code's own setting (D60). At high effort\n *  (B78): not yet measured, and expected to be more than at medium. */\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/screens/results/effort.ts
+    studio: "  if (!e) return 'The time and cost are not known yet.'\n"
+    builder: "  if (!e) return 'The time and cost are not known yet.'\n  if (aboveMedium(e.level)) return `The time and cost at ${e.level} effort are not yet measured; expect more than at medium effort.`\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/screens/results/effort.ts
+    studio: "export function expectedSentence(e?: Effort): string {\n"
+    builder: "export function expectedSentence(e?: Effort, documents = false): string {\n  if (documents && documentsTakes(e)) return documentsSentence(e)!\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/screens/results/effort.ts
+    studio: "export function draftTime(rehearsal: boolean, e?: Effort): DraftTime {\n"
+    builder: "export function draftTime(rehearsal: boolean, e?: Effort, documents = false): DraftTime {\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/screens/results/effort.ts
+    studio: "  if (!e) return { short: 'Not known yet', phrase: 'a time not known yet' }\n"
+    builder: "  if (!e) return { short: 'Not known yet', phrase: 'a time not known yet' }\n  if (documents && e.documents) return { short: 'About twice as long', phrase: 'about twice as long with documents' }  // B78: one run, said in words\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/screens/results/effort.ts
+    studio: "export function modeLine(mode: RunMode, e?: Effort): { mode: string; rest: string } {\n"
+    builder: "export function modeLine(mode: RunMode, e?: Effort, documents = false): { mode: string; rest: string } {\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+  - file: src/screens/results/effort.ts
+    studio: "    : ' Before the decision, an AI model also checks for missing information; its time and cost are not measured yet.'\n"
+    builder: "    : ' Before the decision, an AI model also checks for missing information; its time and cost are not measured yet.'\n  if (documents && documentsTakes(e)) return { mode: 'Live', rest: `the full draft ${e!.documents!.quote} at list price (${e!.documents!.basis}), at ${e!.level} effort.${check}` }\n"
+    count: 1
+    why: B78 (David, 2026-11-16, Set up edit). PRD Builder's models file pins high and the quote is by input (answers or documents); PRD Studio is frozen (EX-03 (g)d).
+
+differ:
+  - file: vitest.config.mts
+    why: "A busy CI runner (Windows, Intel under Rosetta) failed tests that pass in 3 to 4 seconds on a laptop: tests took 5 to 8 seconds against vitest's 5, and Testing Library waited 1 second for an element. PRD Builder runs its tests at 15 seconds and 4 for an element (tests/vitest.setup.ts); PRD Studio is frozen (EX-03 (g)d)."
+  - file: playwright.config.ts
+    why: "B82 (David Reed, 2026-11-18). The desktop project also runs e2e/electron-board.spec.ts, the Board approval in a real run on the real sidecar."
+  - file: src/screens/results/decision.ts
+    why: "B82 (David Reed, 2026-11-18). The Decision form also holds where the Board member's approval is and the day they gave it."
+  - file: service/tests/test_imports.py
+    why: "B81. The approver list imports unicodedata (name matching), which on Windows is a compiled module in Python's DLLs folder beside Lib; the scan now counts that folder as standard library. PRD Studio's copy is frozen (EX-03 (g)d)."
+  - file: service/settings.py
+    why: "B81 (David Reed, 2026-11-17). The approver list: settings keeps it in the personal table, and decision.record marks the decision_recorded event on_list (listed with the day, unlisted or no_list) and the replies carry the mark. B84 (David Reed, 2026-11-22): the Board approval's day is read by read_board_day (a trailing full stop, a typographic dash, slashes or dots are read as meant; day first is refused in words that quote what was typed) and the record keeps YYYY-MM-DD; stored_board keeps a fixed sentence in the event where the Receipt shows the quoting one; the reference is capped at 128 characters (BOARD_REF_MAX, the event store's limit) and refused before the Registrar is written to. PRD Studio is frozen (EX-03 (g)d)."
+  - file: service/decision.py
+    why: "B81 (David Reed, 2026-11-17). The approver list: settings keeps it in the personal table, and decision.record marks the decision_recorded event on_list (listed with the day, unlisted or no_list) and the replies carry the mark. PRD Studio is frozen (EX-03 (g)d)."
+  - file: service/tests/test_settings.py
+    why: "B81 (David Reed, 2026-11-17). The approver list: validation, persistence and the exact-match rule, tested; the default settings now include approvers."
+  - file: service/tests/test_decision.py
+    why: "B81 (David Reed, 2026-11-17). The decision_recorded event carries on_list; listed, unlisted, no list and older decisions are tested. B84 (David Reed, 2026-11-22): a slip in the Board approval's day is read as meant and the canonical day is kept; a day written day first is refused in words, and the event keeps a fixed sentence; a reference over 128 characters is refused with nothing written, and 128 records."
+  - file: shared/bridge.ts
+    why: "B81 (David Reed, 2026-11-17). Settings carries approvers (an Approver is a name, a role, a Board identifier and the day it was set up); a Receipt carries on_list and list_set_up."
+  - file: electron/main/adapt.ts
+    why: "B81 (David Reed, 2026-11-17). The adapter maps the approvers setting and the receipt's on_list and list_set_up, which its field whitelist would otherwise drop."
+  - file: src/bridge/mock.ts
+    why: "B81 (David Reed, 2026-11-17). The mock keeps the approver list as the sidecar does and marks a recorded decision on_list."
+  - file: src/bridge/mockSeed.ts
+    why: "B81 (David Reed, 2026-11-17). The seed flag approvers (and approvers=other) fills the list for design work and the Playwright checks."
+  - file: tests/fixtures/sidecar/replies.json
+    why: "B81 (David Reed, 2026-11-17). Seven recorded replies added, copied from a fresh capture (settings.set and settings.get with approvers, a decision recorded listed and unlisted, their receipts), and approvers added to the three older settings replies, as B46 added board_member; the rest of the recording is untouched."
+  - file: scripts/capture_sidecar_replies.py
+    why: "B81 (David Reed, 2026-11-17). The capture sets the approver list before two of its decisions, so the recording holds a listed and an unlisted one."
+  - file: service/exports.py
+    why: exports.setFiles lists the PRD set's Markdown files in order, for the whole set as one document (B67).
+  - file: service/tests/test_files_exports.py
+    why: The same, tested (B67).
+  - file: electron/main/docx.ts
+    why: setToDocx writes the whole set as one Word document (B67).
+  - file: electron/main/pdf.ts
+    why: A PDF job can carry the set's files as parts (B67).
+  - file: scripts/make_mock_fixtures.py
+    why: The script's patterns carry interview.Q6_YES for the mock's T6 screen (B68).
+  - file: src/bridge/fixtures/script.json
+    why: The recorded patterns carry interview.Q6_YES (B68).
+  - file: service/tests/test_runs_control.py
+    why: The stop test waits for the process group to end before it fails, on Windows (B66).
+  - file: service/adapter.py
+    why: interview.check also says what the information threshold makes of the answer (B65).
+  - file: service/tests/test_adapter.py
+    why: The same, tested (B65).
+  - file: src/bridge/mockCheck.ts
+    why: The mock says the same, in brief (B65).
+  - file: src/screens/intake/useAnswers.ts
+    why: Several documents added together are counted and named (B64).
+  - file: electron/main/main-methods.ts
+    why: The add-documents dialog also offers PNG diagrams (B64).
+  - file: service/preflight.py
+    why: A PNG diagram is readable on every computer (B64).
+  - file: service/sessions.py
+    why: A PNG diagram is accepted, checked by its first bytes, up to 5 MB (B64).
+  - file: service/tests/test_facts.py
+    why: Preflight now reports .png among the types it reads (B64).
+  - file: electron-builder.yml
+    why: The installers are named for the system, mac and win (B58).
+  - file: package.json
+    why: The beta version and the dist:mac and dist:win scripts (B58).
+  - file: src/screens/intake/words.ts
+    why: The line that acknowledges the previous answer before the next question (B56).
+  - file: electron/main/adapt.ts
+    why: The settings and run adapters carry the spending cap and the cost figures (B54).
+  - file: service/progress.py
+    why: Dollars by stage, priced from pricing.yaml when the ledger has no figure (B54).
+  - file: service/runsettings.py
+    why: The cost_cap_usd setting, $10 to start (B54).
+  - file: service/runwatch.py
+    why: The watcher stops a draft once its cost reaches the spending cap (B54).
+  - file: service/tests/test_progress.py
+    why: Tests for dollars by stage and the pricing table (B54).
+  - file: service/tests/test_runsettings.py
+    why: The new cap key in the defaults (B54).
+  - file: service/tests/test_watchdog.py
+    why: A test for the spending cap (B54).
+  - file: shared/bridge.ts
+    why: cost_cap_usd, cost_known and a stage row cost (B54).
+  - file: src/bridge/mock.ts
+    why: The mock settings carry the cap (B54).
+  - file: src/screens/results/format.ts
+    why: runCost says the cost in dollars, or "cost unavailable" (B54).
+  - file: tests/fixtures/sidecar/replies.json
+    why: The recorded settings reply carries cost_cap_usd (B54).
+
+  - file: service/context.py
+    why: The context holds the owner lock state, in memory only (B70).
+  - file: service/tests/support.py
+    why: owner_unlock, so a test that deletes a session unlocks first (B70).
+  - file: service/tests/test_privacy.py
+    why: Unlocks before the delete it makes (B70).
+  - file: service/tests/test_purge.py
+    why: Unlocks before the deletes it makes (B70).
+  - file: service/tests/test_sessions.py
+    why: Unlocks before the deletes it makes (B70).
+  - file: service/tests/test_stops.py
+    why: Unlocks before the delete it makes (B70).
+  - file: scripts/capture_sidecar_replies.py
+    why: The recorded delete is made after the owner passphrase is set, and a refused one is recorded before it (B70).
+  - file: service/README.md
+    why: Lists the owner methods and sessions.delete owner_only refusal (B70).
+builder_only:
+  - file: service/tests/test_board_date.py
+    why: "B84 (David Reed, 2026-11-22). How the sidecar reads the day the Board member approved: the shared table of typed days (tests/fixtures/board_dates.json), the same one the form and the mock are tested against."
+  - file: tests/fixtures/board_dates.json
+    why: "B84 (David Reed, 2026-11-22). The one table of typed days and what each is read as, read by the sidecar's test and the form's, so the screen, the mock and the sidecar agree."
+  - file: shared/board.ts
+    why: "B82 (David Reed, 2026-11-18). The Board approval's rule for the reference and the day, and the day on the operator's own clock: the form's copy of service/decision.py board_status."
+  - file: src/bridge/mockBoard.ts
+    why: "B82 (David Reed, 2026-11-18). The mock builds the Board approval request and keeps what the sidecar keeps."
+  - file: shared/approvers.ts
+    why: "The approver list's matching rule and limits, used by the Decision form and the mock; the sidecar's copy is service/settings.py (B81)."
+  - file: src/bridge/mockApprovers.ts
+    why: "The mock keeps the approver list as the sidecar does (B81)."
+  - file: electron/main/set-export.ts
+    why: Reads the set's files in order for the one document, and names any it cannot read (B67).
+  - file: tests/set-export.test.ts
+    why: The whole set as one Word or PDF document, tested (B67).
+  - file: tests/files-set-document.test.tsx
+    why: The Files button for the whole set as one document, tested (B67).
+  - file: tests/q6-yes-t6.test.ts
+    why: The mock's T6 screen routes a plain yes on question 6, as interview.screen_t6 does (B68).
+  - file: src/screens/intake/AnswerSignal.tsx
+    why: The green or red line under an answer box (B65).
+  - file: tests/answer-signal.test.tsx
+    why: The green or red line under an answer box (B65).
+  - file: tests/added-line.test.ts
+    why: Several documents added together are counted and named (B64).
+  - file: service/tests/test_png.py
+    why: PNG diagrams as sources (B64).
+  - file: RELEASE-NOTES.md
+    why: The release notes for this beta (B58).
+  - file: TESTING.md
+    why: The manual test script for this beta (B58).
+  - file: scripts/dist.mjs
+    why: Builds one installer, signed only when its credentials are in the environment (B58).
+  - file: scripts/dist-plan.mjs
+    why: What dist.mjs will do, from the environment (B58).
+  - file: scripts/dist-plan.d.mts
+    why: Its types (B58).
+  - file: scripts/parity_guard.py
+    why: This guard (B5).
+  - file: scripts/parity_allowlist.yaml
+    why: This list (B5).
+  - file: service/pricing.py
+    why: The pricing table's reader, tokens to dollars at list price (B54).
+  - file: service/pricing.yaml
+    why: The one pricing table (B54).
+
+  - file: service/owner.py
+    why: The owner passphrase, with a salted hash, in-memory unlock, wrong-try wait, and the guard sessions.delete runs first (B70).
+  - file: service/tests/test_owner.py
+    why: The owner passphrase and the delete lock, tested in the sidecar (B70).
+  - file: src/bridge/mockOwner.ts
+    why: The browser mock enforces the same owner lock as the sidecar (B70).
+studio_only: []
+
+fewer_checks:
+  - file: tests/intake-flow.test.ts
+    why: B78 (David, 2026-11-16, Tell us edit). The test of the refusal's words (breakMessage) is replaced by one that it is gone.
+  - file: tests/mock-fixpass.test.ts
+    why: B78 (David, 2026-11-16, Tell us edit). The mock's refusal of "#" and "|" is replaced by a test that they are kept as typed.
+
+# A test only PRD Builder has keeps at least these checks (review Q-05): expect, assert and covered calls, counted by the guard.
+min_checks:
+  - file: tests/bubbles.test.tsx
+    checks: 271
+    why: B7. The bubble coverage test, which holds every control on every signed-off screen beside its bubble, in each state tested.
+  - file: tests/bubble-facts.test.ts
+    checks: 68
+    why: Review A-04. The bubbles' figures and rules tied to the code they describe.
+  - file: tests/home-route.test.tsx
+    checks: 5
+    why: B8. Sessions and the route.
+  - file: tests/start-create.test.tsx
+    checks: 10
+    why: B15. Start and the session it creates.
+  - file: e2e/firstrun.ts
+    checks: 2
+    why: B11. The first run on Set up, for the browser tests.
+
+calls:
+  - call: "'decision.record',{id:s.id,instruction:preview,...(s.rehearsal?{}:{board:{ref:form.boardRef??'',date:form.boardDate??''}})}"
+    change: added
+    count: 1
+    why: "B82 (David Reed, 2026-11-18). A real run records the decision with where the Board member's approval is and the day; a practice run sends neither."
+  - call: "'decision.record',{id:s.id,instruction:preview}"
+    change: removed
+    count: 1
+    why: "B82 (David Reed, 2026-11-18). Replaced by the call above, which also carries the Board approval in a real run."
+  - call: "'decision.request',{id:s.id,instruction}"
+    change: added
+    count: 2
+    why: "B82 (David Reed, 2026-11-18). The preview reads the request to send the Board member, and Copy the request reads it again."
+  - call: "'decision.saveRequest',{id:s.id,instruction}"
+    change: added
+    count: 1
+    why: "B82 (David Reed, 2026-11-18). Save the request writes that request to a text file where the operator chooses."
+  - call: "'settings.set',{approvers:next}"
+    change: added
+    count: 1
+    why: "B81 (David Reed, 2026-11-17). Set up adds, changes and removes approvers, each saved at once as the whole list."
+  - call: "'interview.check',{qid,text}"
+    change: added
+    count: 1
+    why: B65. The green or red line under an answer box asks the same check a moment after typing stops.
+  - call: "'app.facts'"
+    change: added
+    count: 1
+    why: B7. Help shows the counts "What is a PRD?" shows, read the same way, from the code.
+  - call: "'sessions.create',{...who,door:d==='document'?'combined':d,rehearsal:!(offerLive&&mode==='live'),...(decider.name.trim()?{decider:decider.name.trim()}:{}),...(decider.role.trim()?{decider_role:decider.role.trim()}:{})}"
+    change: added
+    count: 1
+    why: B46 (David, 2026-10-27). Start passes who will decide, when given, to sessions.create. B78 (David, 2026-11-16, Start edit) made the one call a function of the way in, shared by Start the session and Add a document.
+  - call: "'sessions.addSources',{id:s.id}"
+    change: added
+    count: 1
+    why: B78 (David, 2026-11-16, Start edit). "Yes, a document" adds it on Start itself; the session is made at the first document and the file window is opened on it.
+  - call: "'sessions.create',{...who,door:door==='document'?'combined':door,rehearsal:!(offerLive&&mode==='live')}"
+    change: removed
+    count: 1
+    why: B46 (David, 2026-10-27). Replaced by the same call with who will decide added.
+  - call: "'owner.lock'"
+    change: added
+    count: 2
+    why: B70 (David Reed, 2026-11-03). Lock, on the session record and in Set up, puts the owner lock back on.
+  - call: "'owner.removePassphrase',{current}"
+    change: added
+    count: 1
+    why: B70 (David Reed, 2026-11-03). Set up removes the owner passphrase, with the current one typed.
+  - call: "'owner.setPassphrase',has?{passphrase:fresh,current}:{passphrase:fresh}"
+    change: added
+    count: 1
+    why: B70 (David Reed, 2026-11-03). Set up sets or changes the owner passphrase.
+  - call: "'owner.status'"
+    change: added
+    count: 3
+    why: B70 (David Reed, 2026-11-03). The session record and Set up read whether a passphrase is set and whether deleting is unlocked.
+  - call: "'owner.unlock',{passphrase:pass}"
+    change: added
+    count: 1
+    why: B70 (David Reed, 2026-11-03). The session record unlocks deleting with the owner passphrase.

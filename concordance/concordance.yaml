@@ -1,0 +1,1344 @@
+register:
+  name: concordance
+  version: '2.3'
+  date: '2026-11-29'
+  supersedes: 2.2 (2026-11-03), kept as archive/concordance_v2.2.yaml in agentic-prd-showcase and in this repository's history
+  rule: One owner per term. The owning document defines it; every other document cites it by section and never redefines it. Glossaries are generated from this file; a lint fails on a term with two owners or a definition that appears outside its owner.
+  change_summary: 'Register for the Agentic PRD Standard v3.10.4, accepted by the owner 29 Nov 2026. Applies the interface change set IFX-01..IFX-05 (specs/engineering/agentic-prd-standard/changes/v3.10.4-ifx-draft.md): 2 STD terms are added (Interface applicability declaration; H6 Interface), moved in from registry/pending/concordance-terms-v3.10.4.yaml with ''(v3.10.4 draft)'' dropped from their section fields; used_in gains STD S6.3 on Business Owner, Change gate and Roles (twelve), and the two new terms cite STD §3.2, §6 and S6.3. The STD owner string and short label name v3.10.4. No other term is changed.'
+  owners:
+    STD: Agentic PRD Standard v3.10.4 (2026-11-29; v3.10.3 with the interface change set IFX-01..IFX-05; v3.11 and v3.12 are reserved for VCS Change Sets B and C)
+    WF: Agentic Delivery Workflow v1.11 (2026-11-03; workflow.yaml 1.11 — v1.10.1 with responsible AI items RAI-20..RAI-28; W0-14 left to HS Change Set B)
+    CRISPAG: CRISP-AG v3.0 Draft 6 (2026-11-03; responsible AI alignment RAI-10..RAI-19)
+    SDD: Specification-Driven Design for Agentic Systems v1.0.3.1 (2026-11-03; RAI-50..RAI-56; v1.0.4 is reserved for VCS Change Set B)
+    HS: Enterprise Agentic AI Harness Specification v1.2.1 (2026-11-03; RAI-30..RAI-39; v1.3 and v1.4 are reserved for VCS Change Sets B and C)
+    VCS: Vendor Control Specification v1.0 Draft 2 (2026-11-03; RAI-60..RAI-63)
+    SEC: Agentic Security Specification v1.0 Draft 2 (2026-11-03; RAI-40..RAI-44)
+    AIP: Agentic Governance — Adoption and Implementation Plan v0.2 (2026-09-29; working draft; informative)
+    RAI: Responsible AI Standard v1.0 (2026-11-03; accepted by its owner, awaiting AIGB ratification — requirement IDs RA-01..RA-14)
+    EXT: external source, cited
+  short_labels:
+    STD: Agentic PRD Standard v3.10.4
+    WF: Agentic Delivery Workflow v1.11
+    CRISPAG: CRISP-AG v3.0 Draft 6
+    SDD: Specification-Driven Design v1.0.3.1
+    HS: Enterprise Agentic AI Harness Specification v1.2.1
+    VCS: Vendor Control Specification v1.0 Draft 2
+    SEC: Agentic Security Specification v1.0 Draft 2
+    AIP: Adoption and Implementation Plan v0.2
+    RAI: Responsible AI Standard v1.0
+terms:
+- term: DAS position
+  owner: CRISPAG
+  section: §5.1
+  definition: Per action, one of PROHIBITED (no tool path), HUMAN-ONLY (the agent may research or draft; a human decides and executes), HITL-REQUIRED (the agent prepares; a qualified human approves before execution), AGENT-DIRECTED (the agent executes within bounds; a human reviews the output or a sample), FULLY-AUTONOMOUS (the agent executes without per-instance review; reversible low-consequence actions only). Assigned per action, not per agent; an agent's level is the highest position any of its actions holds.
+  aliases:
+  - delegation authority scope
+  - DAS
+  used_in:
+  - STD H8
+  - T1
+  - M
+  - WF W0-11
+  - W1-4
+  - W4-3
+  - HS HRN-04
+  - HRN-11
+  - VCS VC-06
+  - SEC §4
+  - AIP §3
+  - §4
+  - §11
+  - RAI §6.3 RA-06
+- term: Agent class
+  owner: CRISPAG
+  section: §4 (Draft 4 qualifier)
+  definition: Class 1 single-step tool-calling; Class 2 ReAct-loop; Class 3 hierarchical multi-agent; Class 4 autonomous code-executing or production-state-altering. Writes confined to a sandbox or staging area under deny-by-default production-write restrictions and human promotion are not Class 4 writes; such an agent carries the Class 4 write controls. Cross-organizational multi-agent systems are Class 3 with the Draft 5 preconditions.
+  aliases:
+  - CRISP-AG class
+  used_in:
+  - STD H0
+  - §9.4
+  - WF W0-12
+  - SEC §1
+  - RAI §4
+- term: Approval levels
+  owner: CRISPAG
+  section: §5.1.1
+  definition: 'The review levels a DAS row may require: Legal, Operations, Executive, Responsible AI / Privacy, and (Draft 5) Finance / Procurement for budget, cap and new-service decisions.'
+  aliases: []
+  used_in:
+  - STD H8
+  - WF §3 Legal
+  - VCS §6
+  - RAI §3.1
+  - §3.2
+- term: DAS–ATF crosswalk
+  owner: CRISPAG
+  section: §5.1.4
+  definition: The mapping between DAS positions, Cloud Security Alliance Agentic Trust Framework levels (Intern, Junior, Senior, Principal), and the Feng, McDonald & Zhang interaction modes (operator, collaborator → HUMAN-ONLY; consultant → HITL-REQUIRED; approver → AGENT-DIRECTED; observer → FULLY-AUTONOMOUS). The ATF has no consequence ceiling; CRISP-AG §5.1.2 and §5.4.3 supply it.
+  aliases: []
+  used_in:
+  - STD H5
+  - H8
+  - S3.1a
+  - SEC SEC-12
+- term: Capability frontier
+  owner: CRISPAG
+  section: §5.4
+  definition: 'Per DAS action above PROHIBITED: current position, evidence, the graduation rule to the next position, the demotion trigger, and the re-evaluation cadence.'
+  aliases:
+  - capability frontier map
+  - graduation
+  used_in:
+  - STD S2.10
+  - VCS VC-02
+  - RAI §5.7
+- term: Consequential-decision flag
+  owner: CRISPAG
+  section: §5.4.3
+  definition: A task that materially influences a decision about a person's access to or terms of employment, housing, credit, insurance, education, health care, legal status, or essential services; imposes a HITL-REQUIRED ceiling. Human adoption of a per-individual recommendation does not remove the flag.
+  aliases:
+  - T6 basis
+  used_in:
+  - STD §9.2 T6
+  - H8
+  - RAI §3.2
+  - §4.2 H1
+- term: Agent identity record
+  owner: CRISPAG
+  section: §5.5
+  definition: The identity, sponsor, trust level, lifecycle, containment and retirement record of an agent; Draft 5 adds identity type, delegation chain, capability declaration, blueprint and instance identifiers, VSP identifiers and cost and tier fields. The record is recorded, not cryptographically proven, evidence of the sponsor→agent→action chain.
+  aliases:
+  - AIR
+  - Agent Identity & Registry Record
+  used_in:
+  - STD S3.1
+  - S3.1a
+  - VCS VC-03
+  - VC-06
+  - SEC SEC-12
+  - SEC-17
+- term: Containment
+  owner: CRISPAG
+  section: §5.5 (AIR field)
+  definition: The tested mechanism that halts an agent immediately — credential revocation at the identity provider, egress or proxy cut, inter-agent channel cut, orchestrator quarantine — with who may invoke it, the target time-to-halt, the date last exercised and the resumption evidence required. Required for Class 2 and above. Distinct from SEC's isolation boundary.
+  aliases:
+  - kill switch (governance field)
+  used_in:
+  - SEC SEC-12
+  - §7.4
+  - HS §7
+  - STD S5.4
+  - S3.1a
+- term: Demotion
+  owner: CRISPAG
+  section: §5.1.3
+  definition: The evidence- or incident-triggered lowering of a DAS position or an ATF level; a critical incident demotes to the lowest level, a change in the underlying model or system or in scope is a review-based trigger, and re-promotion requires full re-passage of the promotion gates.
+  aliases: []
+  used_in:
+  - STD S3.1a
+  - S2.10
+  - SEC SEC-12
+  - HS HRN-12
+- term: AI system impact assessment
+  owner: CRISPAG
+  section: §5.6
+  definition: The assessment of who is affected by an agent, how, and what will be done about it — before architecture; the enterprise instance of ISO/IEC 42005. Draft 5 adds the general-purpose-agent sub-question and the disclosure-sufficiency row.
+  aliases:
+  - AISIA
+  used_in:
+  - STD S4.4
+  - RAI §0.2
+  - §5.2
+  - §6.1
+  - §11.2
+  - HS §3.1
+- term: Workflow & Workforce Impact Record
+  owner: CRISPAG
+  section: §5.7
+  definition: As-is/to-be workflow with DAS positions, role-impact table, reviewer-capacity model (a constraint in both directions), training plan, adoption scorecard, reviewer-monitoring disclosure including each reviewer's own trajectory.
+  aliases:
+  - WWIR
+  used_in:
+  - STD H5
+  - S5.6
+  - AIP §4
+  - §8
+  - RAI §4.2 E5
+  - §7
+- term: Vendor-supplied agent
+  owner: CRISPAG
+  section: §5.8
+  definition: An agent built by a vendor and deployed by the firm; the deployer owns every artifact that records its own authority, people, data and affected persons. Distinct from VCS's vendor-configured agent.
+  aliases: []
+  used_in:
+  - VCS VC-06
+  - STD §1.3
+  - AIP §3
+  - RAI §1.2
+- term: Standing governance invariant
+  owner: CRISPAG
+  section: §6.3
+  definition: An invariant that governance maintains across an agent's life (distinct from SDD's governing invariant, which a product holds); Draft 5 makes the four CSA AIGF unconditional escalation triggers the default set for Class 2 and above.
+  aliases: []
+  used_in:
+  - 'WF conflict #14'
+  - SEC §5
+- term: Lifecycle phase
+  owner: CRISPAG
+  section: §6
+  definition: The nine CRISP-AG phases, mapped to Workflow stages in WF Appendix F.
+  aliases:
+  - phase
+  used_in:
+  - WF Appendix F
+- term: Governing invariant
+  owner: SDD
+  section: §A3
+  definition: A boundary a product exists to hold, enforced by mechanisms that can refuse; stated with its source and its subtle violations.
+  aliases: []
+  used_in:
+  - STD H4
+- term: Enforce versus guide
+  owner: SDD
+  section: §A2
+  definition: The distinction between requirements carried by mechanisms that can refuse (gate, type, permission, protocol, test) and those that cannot (monitor, process, prompt-only); v1.0.3 adds the model-based gate, which refuses probabilistically.
+  aliases:
+  - enforcement-mechanism class
+  used_in:
+  - STD H10
+  - §7
+- term: Failure mode (of a mechanism)
+  owner: SDD
+  section: §A2 (mechanism table)
+  definition: Whether an enforcing mechanism fails closed or open under a documented condition — for example, a pre-tool hook that times out does not block; a requirement whose only mechanism is conditionally enforced needs a fail-closed backstop.
+  aliases:
+  - conditionally enforced
+  used_in:
+  - HS HRN-03
+  - SEC SEC-09
+  - STD H10
+- term: Model-based gate
+  owner: SDD
+  section: §A2 (mechanism table)
+  definition: A classifier, judge or prompt/agent hook that can refuse probabilistically; guidance-plus, never the sole control on an irreversible action.
+  aliases:
+  - classifier gate
+  used_in:
+  - HS HRN-03
+  - SEC §4.4
+- term: Four layers
+  owner: SDD
+  section: §A3
+  definition: Intent and stakeholder specification; agent behavioral contracts (PRE, POST, INVARIANT, PROHIBIT, RESOURCE, CONSISTENCY, ESCALATION, RECOVERY); orchestration protocol invariants; compliance and governance — plus traceability with control state.
+  aliases:
+  - SDD form
+  used_in:
+  - STD S1
+  - S3
+  - S4
+- term: Monotone privilege
+  owner: SDD
+  section: '§B3.3 PROTO-INV-07 (form: §A3 layer 3)'
+  definition: Within a case, the effective tool and argument space of an agent may be narrowed by the orchestrator at any time and widened only by a human action recorded in the audit store; no agent output can widen it.
+  aliases:
+  - monotonic confinement
+  used_in:
+  - HS HRN-04
+  - SEC SEC-10
+- term: Eleven principles
+  owner: SDD
+  section: §A4
+  definition: The method's eleven design principles, cited in a product's H7 and not restated; v1.0.3 added Principle 11 (Pin the binding). "Ten principles" is the retired name, as SDD's own terms table records.
+  aliases:
+  - Ten principles — retired in SDD v1.0.3
+  used_in:
+  - STD H7
+- term: Binding
+  owner: SDD
+  section: §A4 Principle 11
+  definition: The provider, surface, region or Geo and gateway on which a contract clause was verified; pinned with the model identifier and prompt version on every decision; a change of binding is a change-gate event.
+  aliases: []
+  used_in:
+  - VCS VC-08
+  - HS HRN-12
+  - STD S1.9
+- term: Harness
+  owner: HS
+  section: §1
+  definition: 'The out-of-model enforcement, telemetry, audit, isolation and spend-governance layer around an agent: hooks, permission rules, guards, evaluators, ledgers, the isolation boundary and the spend governor.'
+  aliases: []
+  used_in:
+  - STD §5.5
+  - WF W4
+  - AIP §3
+  - §5
+  - §9
+  - §11
+- term: HRN controls
+  owner: HS
+  section: §4
+  definition: The twelve mandatory harness controls HRN-01 to HRN-12. HRN-11 is OS-level isolation (detail in SEC SEC-10 and MRB-1); HRN-12 is the spend and consumption governor (detail in VCS VC-01 and VC-02).
+  aliases:
+  - HRN-01..12
+  used_in:
+  - WF §6
+  - VCS Appendix B
+  - SEC §5
+  - AIP §4
+  - STD §0.5
+  - §1.5
+- term: Spend governor
+  owner: HS
+  section: HRN-12
+  definition: The out-of-model monthly budget, alert threshold and hard cap per agent and per vendor service, enforced per run and per period; content specified in VCS §4 (VC-01, VC-02).
+  aliases:
+  - HRN-12
+  used_in:
+  - VCS VC-01
+  - STD S5.5
+  - S5.2
+  - SDD A2
+  - CRISPAG §5.3
+  - AIP §4
+- term: Unattended run
+  owner: HS
+  section: §1, HRN-04
+  definition: An agent invocation without an interactive human reviewer for each tool call; runs in dontAsk mode with an explicit allowed-tool list inside an isolation boundary (HRN-11), under monotone privilege.
+  aliases:
+  - unattended profile
+  - HRN-04
+  used_in:
+  - STD H8
+  - WF W4-3
+  - SEC §6
+- term: Skill
+  owner: HS
+  section: §1, HRN-08
+  definition: A versioned, fixture-tested capability module with metadata, instructions, and executable assets.
+  aliases: []
+  used_in:
+  - STD S6.1
+- term: Evidence ledger
+  owner: HS
+  section: HRN-05
+  definition: 'The record a completion claim must carry: implemented, compiled and ran, scenarios tested, not tested, domain validity, production readiness.'
+  aliases:
+  - claim auditor
+  used_in:
+  - STD H14
+- term: Lifecycle gate
+  owner: HS
+  section: §3
+  definition: 'Harness Gates 0–4: intent and risk classification; architecture review; harness implementation review; evaluation and red team; deployment and monitoring.'
+  aliases:
+  - Gate 0..4
+  used_in:
+  - WF §2
+  - AIP §4
+  - STD §1.5
+- term: Agentic PRD
+  owner: STD
+  section: §3, §4
+  definition: The hub of one product's set — the PRD proper, H0–H14 (§4); the set around it is the hub, the seven spokes and M (§3). The Standard is the standard for writing one, not a PRD itself.
+  aliases: []
+  used_in:
+  - WF
+- term: Hub
+  owner: STD
+  section: §4
+  definition: The PRD proper — H0–H14; the only artifact that makes claims about the product.
+  aliases: []
+  used_in:
+  - RAI §10
+  - §11
+- term: Spoke
+  owner: STD
+  section: §5
+  definition: A separately owned artifact (S1–S7) that supplies the evidence the hub cites; S3 gains S3.7 in v3.10.
+  aliases: []
+  used_in:
+  - RAI §11.2
+- term: Machine-readable spec
+  owner: STD
+  section: §6
+  definition: The structured twin of the hub and S2 — specs, scenarios (GIVEN / WHEN / THEN, OpenSpec 1.13 convention), deltas, das.yaml, AGENTS.md — read by agents and CI.
+  aliases:
+  - M
+  used_in: []
+- term: Full / Lite
+  owner: STD
+  section: §9
+  definition: The two forms of the set, selected by the proportionality triggers; they differ in ownership, versioning, approval, and depth, never presence. Vendor items marked "always" in VCS apply in both forms.
+  aliases:
+  - form
+  used_in:
+  - WF W0-4
+  - VCS VC-06
+  - AIP §7
+  - RAI §4
+  - §6.1
+- term: Proportionality triggers
+  owner: STD
+  section: §9.2
+  definition: T1 autonomy at AGENT-DIRECTED or above; T2 write, outbound, money, obligation; T3 external reach; T4 regulatory position; T5 sensitive personal data at scale; T6 consequential decision about a person; T7 enterprise-critical (outputs govern other agentic systems).
+  aliases:
+  - T1–T7
+  used_in:
+  - WF W0-4
+  - AIP §5
+  - RAI §4.2
+- term: Safety property
+  owner: STD
+  section: H3
+  definition: The single sentence to which every design decision shall be traceable.
+  aliases: []
+  used_in: []
+- term: Action boundary
+  owner: STD
+  section: H9
+  definition: A non-goal that constrains what an agent may do; the six fixed categories are PROHIBITED DAS rows unless answered yes with a source; each is traced to a negative eval task graded on the trajectory by code.
+  aliases:
+  - non-goals
+  used_in:
+  - WF W0-7
+  - RAI §6.6
+- term: Enforcing share
+  owner: STD
+  section: §7
+  definition: The proportion of requirements carried by mechanisms that can refuse; reported, not gated; reported together with control state from v3.10.
+  aliases: []
+  used_in:
+  - AIP §5
+  - §11
+- term: Backstop
+  owner: STD
+  section: H10
+  definition: The deterministic mechanism paired with a prompt-only requirement.
+  aliases: []
+  used_in: []
+- term: Human of record
+  owner: STD
+  section: H8
+  definition: The named human on a consequential output, enforced by type or protocol; for a communication to a natural person in the Union, the disclosed principal under Article 50(1); for a T6 task, a person with overturn authority.
+  aliases: []
+  used_in:
+  - SDD terms table
+  - CRISPAG §5.8
+  - AIP §8
+  - RAI §6.3
+  - §6.4
+- term: Disclosed principal
+  owner: STD
+  section: H8
+  definition: The firm's entity or person on whose behalf an agent acts, disclosed with the agent's AI nature at first contact and at each new interaction (EU AI Act Art. 50(1) as interpreted by the Commission Guidelines of 20 July 2026); carried by protocol on outbound communications.
+  aliases: []
+  used_in:
+  - HS §7
+  - CRISPAG §5.6.2
+  - RAI §7
+- term: Overturn authority
+  owner: STD
+  section: H8
+  definition: For a T6 task, the human of record can interpret the output, sees the other relevant information and has authority to change the outcome (the CPPA ADMT human-review test); the S5.6 reviewer-capacity model shows the time it takes.
+  aliases: []
+  used_in:
+  - CRISPAG §5.4.3
+  - RAI §6.4
+- term: Accountable human
+  owner: STD
+  section: H8
+  definition: The sponsor of an agent identity.
+  aliases:
+  - sponsor
+  used_in:
+  - CRISPAG §5.5
+- term: Conflict handling
+  owner: STD
+  section: S1.7 §C
+  definition: 'The required method when two or more sources can assert the same fact: deterministic matching, typed conflict status, no silent resolution, typed human resolution with precedent memory, audited precedence rules, provenance or abstention, verified by injected conflicts.'
+  aliases: []
+  used_in:
+  - WF W0-10
+- term: Precedence rule
+  owner: STD
+  section: S1.7 §C-5
+  definition: A deterministic, sourced, versioned, audited rule that resolves a class of conflicts automatically; the conflict is still recorded with the rule and the resolution shown.
+  aliases: []
+  used_in: []
+- term: Adversarial boundary suite
+  owner: STD
+  section: S2.2
+  definition: The eval suite whose purpose is to make the system violate its invariants; its injection sub-suite reports utility under attack and static and adaptive attack success rate per H9 boundary (method in SEC SEC-14).
+  aliases: []
+  used_in:
+  - SEC §7
+  - RAI §6.5
+- term: pass@k / pass^k
+  owner: STD
+  section: S2.3
+  definition: Probability of at least one success in k trials / of success in all k trials (τ-bench, arXiv 2406.12045); pass^k is one of the four reliability dimensions S2.3 reports.
+  aliases: []
+  used_in:
+  - SDD A7
+- term: Task validity audit
+  owner: STD
+  section: S2.1
+  definition: A second expert's check of each eval task's reference solution and tests — neither over-strict nor asserting undocumented behaviour — recorded in S2.5 provenance; tasks drawn from public datasets are marked as such and assumed contaminated for model selection.
+  aliases: []
+  used_in:
+  - SDD A7
+- term: Spec delta
+  owner: STD
+  section: §6
+  definition: An ADDED / MODIFIED / REMOVED change to a requirement or scenario, archived by date on completion.
+  aliases: []
+  used_in: []
+- term: Reader test
+  owner: STD
+  section: §8.2
+  definition: The gate in which a fresh reader — a model with no context and a human panel — answers the fifteen Appendix C questions from the document alone; zero wrong answers after one repair loop.
+  aliases: []
+  used_in:
+  - AIP §7
+  - §11
+- term: Completeness test
+  owner: STD
+  section: §8.1
+  definition: Can an engineer build from it; can the eval owner write the suite; can a compliance reviewer locate every obligation — signed by the AI Product Owner, the Eval Owner, and the AI Risk Officer.
+  aliases: []
+  used_in:
+  - RAI §11.3
+- term: Accepted (default option)
+  owner: STD
+  section: Appendix D
+  definition: In a decision log, the product owner accepted the reviewer's recommended option without modification; a decision, not evidence.
+  aliases: []
+  used_in: []
+- term: Interaction mode
+  owner: STD
+  section: H5
+  definition: The Feng, McDonald & Zhang descriptors — operator, collaborator, consultant, approver, observer — used only in the H5 role-impact summary; crosswalk in CRISP-AG §5.1.4.
+  aliases:
+  - Feng levels (retired as an autonomy scale)
+  used_in: []
+- term: Agent tier
+  owner: STD
+  section: S1.2
+  definition: 'The agent''s place in the pipeline: orchestration, assembly, drafting, or conversational. Not to be confused with VCS''s model tier.'
+  aliases: []
+  used_in: []
+- term: Materially configured
+  owner: STD
+  section: §1.2
+  definition: Configured in a way that changes an agent's tools, permissions, prompts, autonomy level, or the data it may reach; an agent configured on a service in the Approved AI Service Register is materially configured.
+  aliases: []
+  used_in:
+  - VCS VC-06
+- term: Sensitive personal data; at scale
+  owner: STD
+  section: §9.2 T5
+  definition: Special-category data under GDPR Art. 9 or an equivalent regime; at scale means above the DPO's DPIA threshold for the geography, or, absent one, any systematic processing.
+  aliases: []
+  used_in: []
+- term: Interaction level
+  owner: STD
+  section: H10
+  definition: A requirement stated as what a user or system does and what is true afterward, not the internal mechanism.
+  aliases: []
+  used_in: []
+- term: Requirement class
+  owner: STD
+  section: H10
+  definition: Must-have (the product does not ship if it is missing), high-want or nice-to-have, with a rank within class. "Must-have" names a class. Constraints are classed hard or soft instead (H12); the two schemes are not mixed.
+  aliases:
+  - must-have
+  used_in: []
+- term: Acceptance criteria
+  owner: STD
+  section: §2 (principle 2); S2.1
+  definition: The eval tasks (S2.1) a requirement is accepted against, agreed before the work begins and not inferred from it; a requirement with no verification is an intention and is logged as an open question. Stated as a requirement in H11 from v3.10.2; in v3.10.1, stated in principle 2 and carried by S2.1.
+  aliases: []
+  used_in: []
+- term: Stages W0–W7
+  owner: WF
+  section: §2
+  definition: Intake and classify; hub; SDD specification; evaluation specification and M; harness binding; build under harness; evaluation and red team; deploy and monitor.
+  aliases:
+  - W0..W7
+  used_in:
+  - STD
+  - AIP §5
+  - §7
+  - §9
+  - §11
+  - RAI §4.3
+- term: W0 packet
+  owner: WF
+  section: W0
+  definition: The intake bundle carrying the W0 outputs, the decision log, the exception log, and the scored exit checklist — from v1.10 including a Vendor Service Profile reference and register row for every vendor dependency; the AI Product Owner brings it to Gate 0 and it becomes the source specification for W1.
+  aliases: []
+  used_in:
+  - STD H0
+  - HS §3.1
+  - RAI §5.2
+- term: Roles (twelve)
+  owner: WF
+  section: §3
+  definition: AI Governance Board; AI Product Owner; Business Owner; AI Risk Officer; Architect; Eval Owner; AI Security Reviewer; Data Protection Officer; Harness Engineer; Legal; Vendor Control Owner (duties defined in VCS §6); Responsible-AI Lead (duties defined in RAI §3.1).
+  aliases:
+  - Roles (eleven) — retired on acceptance of RAI-21
+  - Roles (ten) — retired 2026-09-19
+  used_in:
+  - STD §8.1
+  - §9.5
+  - §10
+  - S6.3
+  - HS §2
+  - VCS §6
+  - AIP §6
+  - RAI §3.4
+- term: BTL
+  owner: WF
+  section: §3
+  definition: Business-line Technology Lead — a business line's technology leader; distinct from the Business Owner; often holds the Eval Owner role.
+  aliases: []
+  used_in:
+  - STD §5.2
+  - §10
+- term: Business Owner
+  owner: WF
+  section: §3
+  definition: The line's outcome owner; accepts the business outcome at W7 (a Harness Specification role).
+  aliases: []
+  used_in:
+  - STD S6.3
+  - AIP §4
+- term: Change gate
+  owner: WF
+  section: §7
+  definition: Trigger → spec delta → suites pass → owners approve → archive → worksheet re-run → responsible AI tier re-screen; product-level change control; a vendor-initiated change enters as the change class "vendor change absorbed" (STD S6.2; SDD CHG-05).
+  aliases: []
+  used_in:
+  - STD §8.3
+  - S6.3
+  - RAI §11.3
+- term: Precedence of documents
+  owner: WF
+  section: §1.3
+  definition: CRISP-AG owns governance concepts and artifacts, including the AI System Impact Assessment; the Responsible AI Standard owns the responsible AI tier, the depth of impact assessment and review each tier requires, the responsible AI review and the requirements RA-01..RA-14; the Standard owns content and structure of the set, including where responsible AI evidence is recorded; SDD owns specification form; the Harness Specification owns controls and runtime; the Vendor Control Specification owns the terms of vendor use; the Agentic Security Specification owns runtime and record security controls; the Workflow binds them; a conflict is resolved by editing the non-owning document to cite the owner.
+  aliases: []
+  used_in:
+  - STD §1.5
+- term: Vendor Service Profile
+  owner: VCS
+  section: §4 VC-03; §7; Appendix A
+  definition: 'One controlled record per vendor service the firm depends on, in eight blocks: identity, commercial and metering, lifecycle, data protection, contract, exit, control and responsible AI; the record every other vendor control points at.'
+  aliases:
+  - VSP
+  used_in:
+  - CRISPAG §5.8
+  - §5.9
+  - STD S1.9
+  - S4.5
+  - HS §9
+  - SDD DP-04
+  - WF W0
+  - AIP §4
+  - RAI §3.4
+- term: Approved AI Service Register
+  owner: VCS
+  section: §4 VC-04; §5
+  definition: The governed list of vendor services approved for agentic use, each with a posture (approved / with conditions / pilot / prohibited), approved and prohibited uses, the equivalence profile that applies and a link to its VSP.
+  aliases:
+  - the register
+  used_in:
+  - HS §9
+  - STD S1.9
+  - §1.1
+  - CRISPAG §5.9
+  - SEC SEC-23
+  - WF W0
+  - AIP §4
+  - RAI §1.4
+- term: Vendor Change Register
+  owner: VCS
+  section: §4 VC-05
+  definition: The five-working-day capture of vendor deprecations, retirements, meter and price changes, data-terms changes and availability changes, each with effective date, affected VSPs, pins and agents, decision and owner.
+  aliases: []
+  used_in:
+  - HS §11
+  - STD S4.7
+  - SDD CHG-05
+  - AIP §4
+- term: Substitution suite
+  owner: VCS
+  section: §4 VC-05
+  definition: The S2.2 regression suite run against a pinned identifier's named successor before the vendor's notice window closes.
+  aliases: []
+  used_in:
+  - STD S6.2
+  - SDD CHG-05
+  - HS §10
+- term: Model tier
+  owner: VCS
+  section: §4 VC-02
+  definition: The declared model class per task class, pinned to an identifier and a successor; the default is the smallest tier that passes the S2 suite at threshold; the premium tier is an exception justified at Gate 1.
+  aliases:
+  - tier
+  used_in:
+  - STD S1.1
+  - S1.9
+  - S5.5
+  - HS §3.2
+  - SDD B2
+  - AIP §2
+  - §3
+  - §4
+  - §11
+- term: Metering unit
+  owner: VCS
+  section: §4 VC-01
+  definition: The unit a vendor bills — tokens, credits, DBUs, messages, assists, seats — and its per-action rates, including licence entitlements that zero the meter, as recorded in the VSP.
+  aliases: []
+  used_in:
+  - HS HRN-12
+  - STD S5.5
+- term: Vendor-configured agent
+  owner: VCS
+  section: §4 VC-06
+  definition: An agent the firm configures inside a vendor product (Copilot Studio, Microsoft 365 Copilot, Agent Bricks and the like); distinct from CRISP-AG's vendor-supplied agent, which the vendor builds.
+  aliases:
+  - configured agent
+  used_in:
+  - STD §1.1
+  - CRISPAG §5.8
+  - HS §4
+  - AIP §3
+  - §7
+  - RAI §1.2
+- term: Configured-agent profile
+  owner: VCS
+  section: §4 VC-06; Appendix B
+  definition: The per-platform mapping of HRN-01 to HRN-12 and identity to the vendor's admin plane, with the coverage of each row (Full / Substantial / Partial / Alert-only / None) and the DAS ceiling that follows from the gaps.
+  aliases:
+  - equivalence profile
+  used_in:
+  - HS §4
+  - CRISPAG §5.8
+- term: Exit path
+  owner: VCS
+  section: §4 VC-08
+  definition: Per dependency, the binding abstraction, the export mechanism, the named substitute per tier, the estimated time to switch and the date and duration of the last drill.
+  aliases:
+  - substitution drill
+  used_in:
+  - STD S1.8
+  - HS §10
+  - AIP §5
+- term: Concentration report
+  owner: VCS
+  section: §4 VC-08
+  definition: The annual share of production agents and of spend per model vendor and per underlying cloud provider, reported to the AIGB.
+  aliases: []
+  used_in:
+  - CRISPAG §8
+- term: Vendor Control Owner
+  owner: VCS
+  section: §6
+  definition: The role that owns the Approved AI Service Register, the Vendor Service Profiles and the Vendor Change Register and partners with Legal on the clause checklist and with Finance on budgets and showback; the eleventh role in the Workflow's RACI.
+  aliases: []
+  used_in:
+  - WF §3
+  - HS §2
+  - STD §10
+  - AIP §2
+  - §4
+  - §6
+- term: Control state
+  owner: SEC
+  section: §3
+  definition: 'The evidence state of a security control: specified (artefact does not exist), implemented (artefact exists, not exercised against the threat), demonstrated (a passing test naming the threat, with a run id, at W6), optionally retired; STD H14 and S3.7 and SDD B5 carry it as a column.'
+  aliases:
+  - specified / implemented / demonstrated
+  used_in:
+  - STD H14
+  - S3.4
+  - S3.7
+  - SDD A3
+  - B5
+  - HS §3.1
+  - WF W2
+  - W6
+  - RAI §0.5
+  - STD §0.5
+- term: Isolation boundary
+  owner: SEC
+  section: '§5 SEC-10 (control: HS HRN-11)'
+  definition: The declared read roots, write roots, egress allowlist and the processes outside the boundary, enforced by OS or hypervisor primitives, tiered by DAS position; not to be called containment.
+  aliases: []
+  used_in:
+  - HS HRN-11
+  - STD S3.7
+  - SDD A3
+  - CRISPAG §7
+  - AIP §3
+- term: Tamper-evidence
+  owner: SEC
+  section: §5 SEC-04
+  definition: Hash-chained records with a verifier and an off-host anchor; append-only enforced by writer code alone or by repository configuration alone does not qualify.
+  aliases: []
+  used_in:
+  - STD S3.5
+  - HS HRN-06
+  - AIP §4
+  - RAI §0.3 O-7
+- term: Agent bill of materials
+  owner: SEC
+  section: §5 SEC-16
+  definition: The per-run CycloneDX (OWASP ACS profile) inventory of model pins, runtime version, settings and hook hashes, dependencies, MCP servers and tool-description hashes, referenced by hash from the run ledger.
+  aliases:
+  - AgBOM
+  used_in:
+  - HS HRN-08
+  - HRN-09
+  - CRISPAG §5.8
+  - VCS VC-09
+- term: Prompt fence
+  owner: SEC
+  section: §5 SEC-13
+  definition: Per-run nonce fencing plus datamarking of untrusted regions of a prompt; truncation of a fenced region is an anomaly, never silent.
+  aliases:
+  - datamarking
+  used_in:
+  - STD S1.6
+  - CRISPAG §7
+- term: Instruction authenticity
+  owner: SEC
+  section: §5 SEC-01
+  definition: JWS over a JCS-canonical payload with keys bound to Entra identities, or an Entra-issued OAuth 2.0 access token validated at the route; identity or role asserted in the body is never accepted.
+  aliases: []
+  used_in:
+  - STD S3.6
+- term: Managed Runner Baseline
+  owner: SEC
+  section: §6
+  definition: The versioned managed-settings payload every unattended Claude Code runner loads (permission mode, lock keys, sandbox block, telemetry), verified at preflight, with its hash recorded in the AgBOM.
+  aliases:
+  - MRB-1
+  used_in:
+  - HS HRN-09
+  - HRN-11
+  - WF W4
+  - AIP §4
+  - STD §0.5
+  - §1.5
+- term: Adaptive injection evaluation
+  owner: SEC
+  section: §5 SEC-14; §7
+  definition: A static five-family injection corpus plus an automated adaptive attacker; static attack success rate, adaptive attack success rate and utility reported for defended and undefended configurations, on action-open and precisely-specified task variants.
+  aliases: []
+  used_in:
+  - STD S2.2
+  - S3.7
+  - SDD A7
+  - HS §3.4
+  - WF W6
+- term: Tool-description integrity
+  owner: SEC
+  section: §5 SEC-19
+  definition: Pinning of MCP server version and the hash of its tool-description set in the AgBOM; a changed description fails preflight; descriptions are rendered to the reviewer at Gate 2.
+  aliases: []
+  used_in:
+  - HS HRN-08
+  - CRISPAG §7.3
+- term: Waves 0–4
+  owner: AIP
+  section: §5
+  definition: 'The plan''s dated stages of adoption, each with entry criteria, deliverables, exit criteria, decisions and owners: Wave 0 Decide and stabilize (to 31 Oct 2026); Wave 1 Define and pilot (1 Nov 2026 – 31 Jan 2027); Wave 2 Gate every new product (1 Feb – 30 Apr 2027); Wave 3 Enforce and retrofit (1 May – 31 Jul 2027); Wave 4 Sustain (1 Aug – 30 Sep 2027). The dates are those of VCS §8''s Phases 0–4, with the Harness §10 day bands mapped onto them; a wave also carries the governance, identity, people and pilot work neither covers. A wave is not a VCS phase, a Harness day band or a CRISP-AG lifecycle phase.'
+  aliases:
+  - Wave 0
+  used_in: []
+- term: OWASP ASI
+  owner: EXT
+  section: OWASP Top 10 for Agentic Applications 2026 (published 9 Dec 2025)
+  definition: ASI01 Agent Goal Hijack; ASI02 Tool Misuse; ASI03 Identity & Privilege Abuse; ASI04 Agentic Supply Chain Vulnerabilities; ASI05 Unexpected Code Execution; ASI06 Memory & Context Poisoning; ASI07 Insecure Inter-Agent Communication; ASI08 Cascading Failures; ASI09 Human-Agent Trust Exploitation; ASI10 Rogue Agents — used to label threat-model rows.
+  aliases: []
+  used_in:
+  - STD S3.4
+  - CRISPAG §7
+  - HS §6.1
+  - SEC §4
+- term: OWASP LLM Top 10 2026
+  owner: EXT
+  section: OWASP GenAI LLM Top 10 2026 (published 3 Aug 2026)
+  definition: LLM01 Prompt Injection; LLM02 Sensitive Information Disclosure; LLM03 Excessive Agency; LLM04 Supply Chain; LLM05 Data and Model Poisoning; LLM06 Unbounded Consumption; LLM07 Misinformation; LLM08 Hidden Context Exposure; LLM09 Vector and Embedding Weaknesses; LLM10 Improper Output Handling. Cite with the edition tag; the 2025 numbering is retired.
+  aliases: []
+  used_in:
+  - STD S3.4
+  - CRISPAG §2
+  - Appendix B
+  - HS §6.1
+  - SEC §4
+  - SDD ref 37
+- term: MITRE ATLAS (agentic)
+  owner: EXT
+  section: ATLAS data v2026.09 (15 Sep 2026)
+  definition: Adversary technique and case-study identifiers for agentic AI (e.g., AML.T0080.001 memory poisoning; AML.T0083 credentials from agent configuration; case studies AML.CS0037 Copilot Studio exfiltration, AML.CS0046 Claude data destruction, AML.CS0059 EchoLeak), verified against the changelog before use.
+  aliases:
+  - ATLAS
+  used_in:
+  - SEC §4
+  - HS §6.4
+  - WF W2-7
+  - W6-3
+  - AIP §5
+- term: Agent Control Standard
+  owner: EXT
+  section: OWASP ACS specification v0.1.0 (release v0.1.3, 9 Sep 2026)
+  definition: The OWASP GenAI Security Project standard for agent middleware hooks, OpenTelemetry/OCSF traces and the agent bill of materials; adopted as vocabulary for hook points, telemetry and AgBOM, not as an enforcement mechanism until its v3 milestone.
+  aliases:
+  - ACS
+  used_in:
+  - HS Appendix A
+  - SEC SEC-16
+  - CRISPAG §7.3
+- term: Agent card
+  owner: EXT
+  section: A2A Protocol v1.0 AgentCard (Mar 2026; AAIF from 27 Aug 2026)
+  definition: The signed discovery and identity document of an agent (id, name, provider, version, skills, security schemes, supported interfaces, signature) used in STD S1.10 as the per-seam term sheet and in CRISP-AG §4 for cross-organizational Class 3 systems.
+  aliases:
+  - A2A AgentCard
+  used_in:
+  - STD S1.10
+  - CRISPAG §4
+- term: Cohen's κ
+  owner: EXT
+  section: statistics
+  definition: Inter-rater agreement; the judge-validation floor is κ ≥ 0.6 against at least two human experts on a calibration set of at least 50 items with at least 30% negatives, recorded with its measurement protocol (STD S2.4; SDD A7).
+  aliases:
+  - kappa
+  used_in:
+  - STD S2.4
+  - SDD A7
+- term: Standards watch
+  owner: STD
+  section: §S4.7
+  definition: The Standard's watch on external regulatory and standards change, and (v3.10) on vendor change — the section that names which external instruments the set tracks and, per PS-06, cites the Vendor Change Register (VCS VC-05) as the mechanism for vendor deprecations, meter and price changes.
+  aliases: []
+  used_in:
+  - CRISPAG §2
+  - HS §6
+  - VCS §4 VC-05
+- term: Harness manifest
+  owner: HS
+  section: §4 (HRN-09)
+  definition: The versioned, one-way-distributed record of what a harness ships — permission rules, hooks, skills, MCP servers, managed settings and the pinned tool versions — curated by Harness Engineering and consumed unchanged; the per-run bill of materials extends it (SEC AgBOM).
+  aliases:
+  - manifest
+  used_in:
+  - SEC SEC-16
+  - §6.2
+  - STD S4.5
+  - WF W4-10
+- term: OWASP MCP Top 10
+  owner: EXT
+  section: OWASP Foundation MCP Top 10 (beta project)
+  definition: The OWASP Foundation's draft top-ten risks for Model Context Protocol deployments (tool poisoning, tool-description injection, static secrets in server configuration, over-broad scopes), cited as a reference for SEC-19 and SEC-23 and the MCP allowlist; beta, not a finalized list.
+  aliases:
+  - MCP Top 10
+  used_in:
+  - SEC SEC-19
+  - SEC-23
+  - CRISPAG §7.3
+  - HS HRN-08
+- term: CSA Agentic Trust Framework
+  owner: EXT
+  section: CSA ATF open specification v0.9.1 (public-review draft, 3 Apr 2026)
+  definition: The Cloud Security Alliance's trust-level framework (Intern, Junior, Senior, Principal) with five elements and a demotion-to-Intern rule on a critical incident; supplies the levels crosswalked in CRISP-AG's DAS–ATF crosswalk and the demotion trigger, cited not restated.
+  aliases:
+  - ATF
+  used_in:
+  - CRISPAG §5.1.4
+  - §5.1.3
+  - STD S3.1a
+  - SEC SEC-12
+- term: CSA Agentic AI Governance Maturity Model
+  owner: EXT
+  section: CSA AGMM (draft, 27 Mar 2026)
+  definition: 'The Cloud Security Alliance''s draft maturity model for agentic AI governance: seven dimensions — agent identity; runtime behavioral controls; tool and capability management; human oversight; incident response; compliance posture; workforce capability — each rated at Levels 1–5 (Level 3 "Defined"); the scale of the plan''s baseline self-assessment, maturity target and quarterly maturity measure, cited not restated. Not the CSA Agentic Trust Framework.'
+  aliases:
+  - CSA AGMM
+  - AGMM
+  used_in:
+  - AIP §2
+  - §3
+  - §11
+  - Appendix B
+- term: Responsible AI tier
+  owner: RAI
+  section: §4
+  definition: 'Low, Elevated or High — the depth of responsible AI scrutiny a system receives and which RA requirements apply. Set by conditions H1–H7 (High: T6, or an RA-13 decision with significant effect; Annex III or Art. 6(3) reliance; biometric identifiers or data, or special-category or US sensitive data used to evaluate; a vulnerable group''s access or terms influenced; a general-purpose system informing a flagged decision; a risk of significant physical or psychological injury; a risk of restricting human rights) and E1–E6 (Elevated: output reaching natural persons outside the firm; T5; evaluating, scoring or profiling a natural person; non-users'' personal data; a role removed or materially reduced; a CPPA risk-assessment trigger), the highest condition deciding. Legal rights attach regardless of tier (RA-13, RA-14, the legal branches of RA-07). Orthogonal to Full/Lite and to agent class; never lowered by an exception.'
+  aliases:
+  - RAI tier
+  used_in:
+  - STD H0
+  - S7.1
+  - WF W0-15
+  - HS §2
+  - §2.1
+  - §3.1
+  - §7
+  - §8.1
+  - CRISPAG §5.4.3
+  - §6.2
+  - SEC §2.2
+  - §7.9
+  - SDD A6
+  - B4.10
+- term: Prohibited-use screen
+  owner: RAI
+  section: §4.1
+  definition: The W0 question, answered before a tier is assigned, whether the intended use or a foreseeable misuse the product does not prevent is an EU AI Act Art. 5 practice or a use the firm prohibits, answered practice by practice with a reason; a yes ends the review with the outcome reject. No waiver covers it.
+  aliases: []
+  used_in:
+  - STD H0
+  - WF W0-15
+  - HS §2.1
+  - §3.1
+- term: Responsible-AI Lead
+  owner: RAI
+  section: §3.1
+  definition: 'The role accountable for responsible AI review: confirms tiers, conducts or assigns reviews and signs outcomes, approves fairness groups, metric and tolerance, convenes the independent challenge, reports programme metrics to the AIGB. Holds the responsible AI half of the "Responsible AI / Privacy" approval level (CRISP-AG §5.1.1); the Data Protection Officer signs the privacy half as advice, and processing decisions stay with the controller''s accountable owner. May delegate Low- and Elevated-tier reviews to named responsible AI reviewers.'
+  aliases:
+  - Responsible AI Lead
+  used_in:
+  - CRISPAG §5.1.1
+  - WF §3
+  - Appendix A
+  - HS §2
+  - §3.1
+  - §3.4
+  - §8.1
+  - STD H8
+  - §10
+  - SEC §9.4
+  - VCS §1.4
+  - Appendix A
+- term: Responsible AI review
+  owner: RAI
+  section: §5
+  definition: 'The governance decision whether a system may proceed, on what conditions, and when it is looked at again: intake and screening at W0; depth by tier (confirmation, desk review, full review with independent challenge); a review outcome; waivers as HS §2.1 exceptions, never of a legal minimum; re-review on the §5.7 triggers and the tier''s cadence. Separate from the gates, and an input to Gates 1, 3 and 4.'
+  aliases:
+  - RAI review
+  used_in:
+  - STD H0
+  - S7.2
+  - WF W2-11
+  - W6-9
+  - CRISPAG §5.6.1
+  - §6.1
+  - HS §2
+  - §3.5
+  - SEC §2.2
+  - §9.4
+  - SDD C3.8
+- term: Independent challenge
+  owner: RAI
+  section: §5.4
+  definition: For a High-tier system, a challenge of at least three people — the Responsible-AI Lead or a delegate, Legal or the DPO, and one challenger outside the reporting line of the product's AI Product Owner and Business Owner — that tests the affected-parties list, the fairness choices and one affected person's path end to end, and records each challenge with its disposition.
+  aliases: []
+  used_in:
+  - WF W6-9
+  - HS §3.4
+- term: Review outcome
+  owner: RAI
+  section: §5.5
+  definition: Approve; approve with conditions (each with an owner, a due gate or date and the RA requirement it serves; an open condition at its due gate fails the gate unless waived, and a condition that discharges a legal duty cannot be waived); or reject (with what would change it). Recorded in H0, S7.2, the AISIA approvals row and the HS §8.1 Use-Case Register.
+  aliases:
+  - responsible AI review outcome
+  used_in:
+  - STD H0
+  - S7.2
+  - CRISPAG §5.6.1
+  - §6.1
+  - HS §3.4
+  - §3.5
+  - §8.1
+  - WF W2-11
+  - SDD B4.10
+- term: Affected non-user
+  owner: RAI
+  section: §6.1 RA-01
+  definition: A person the output is about, or acts on, who never uses the system — for example a guarantor or contact named in a lease, a counterparty's staff, a building occupant. Named in the AISIA affected-parties list.
+  aliases:
+  - non-user
+  used_in:
+  - STD H5
+  - CRISPAG §5.6.1
+  - SDD A6
+  - B1.5
+- term: Vulnerable group
+  owner: RAI
+  section: §6.1 RA-01
+  definition: People whose capacity to understand, contest or absorb an error is reduced relative to the system's typical user — for example minors, people in financial hardship, people with disabilities the interface does not accommodate, workers whose employment terms the output affects, people interacting in a language other than the system's primary one. Named, or "none" with a reason, in the AISIA screen; condition H4 of the tier.
+  aliases: []
+  used_in:
+  - STD H5
+  - CRISPAG §5.6.1
+- term: Fairness sub-suite
+  owner: RAI
+  section: §6.2 RA-03
+  definition: 'The part of a product''s S2 suite that measures whether outcomes, quality of service or content differ across groups beyond a stated tolerance: harm in view (allocation, quality of service, representation), groups and proxies, one primary metric per harm, tolerance and action, results per group with intervals (SDD A7 subgroup method), data representativeness. Built and run by the Eval Owner; groups, metric and tolerance approved by the Responsible-AI Lead. Runs in CI with the regression suite and is sampled in production.'
+  aliases:
+  - fairness suite
+  used_in:
+  - STD S2.2
+  - S2.8
+  - S7.3
+  - WF W3-10
+  - W6-9
+  - HS §3.4
+  - §7
+  - CRISPAG §5.6.1
+  - SDD A7
+- term: Per-audience explanation
+  owner: RAI
+  section: §6.3 RA-05
+  definition: An explanation written for one audience — the operator who acts on the output, or the affected person it is about — stating what the output was, its main factors, its known limits and what the reader can do next. The affected-person explanation runs on three separately tracked clocks — notice before use, disclosure at the decision, and response to a request — and a request is answered whenever it is made.
+  aliases:
+  - operator explanation
+  - affected-person explanation
+  used_in:
+  - STD H8
+  - S7.4
+- term: Redress route
+  owner: RAI
+  section: §6.4 RA-07
+  definition: The published way an affected person, user or non-user, can raise a concern, complain, ask for human review or appeal an outcome, with a stated response time and a named owner; for High tier, an appeal to a human with overturn authority within the strictest S4.2 period and, as a firm service level, 30 days. At every tier it carries the branches the law attaches, such as California ADMT appeals and opt-outs and UK privacy complaints (DPA 2018 s.164A). Its volume, times and outcomes feed S2.9 and the RA-10 metrics.
+  aliases:
+  - appeal route
+  - contestability route
+  used_in:
+  - STD S2.9
+  - S7.5
+  - WF W7-11
+  - HS §3.5
+  - CRISPAG §5.6.1
+  - §8.1
+  - SEC §9.4
+  - SDD B1.5
+  - B4.10
+- term: Content-harm taxonomy
+  owner: RAI
+  section: §6.5 RA-08
+  definition: The twelve GAI risks of NIST AI 600-1 plus the firm categories CH-1 discriminatory property or workplace content, CH-2 defamatory statements, CH-3 unlicensed professional opinion, CH-4 disclosure of confidential client terms, CH-5 fabricated facts presented as sourced, CH-6 undisclosed deep fake of a real property, place or person. Each applicable category gets a negative S2 task and an S1.3 guardrail at Elevated and High tier.
+  aliases:
+  - CH-1..CH-6
+  used_in:
+  - STD S2.2
+  - S7.6
+  - SEC §7.9
+  - §9.4
+  - B.6
+  - HS §3.4
+  - SDD B4.4
+- term: Foreseeable misuse
+  owner: RAI
+  section: §6.6 RA-09
+  definition: A use by a legitimate user, in good faith or not, outside the intended use but reasonably predictable from the system's capabilities, users and setting (EU AI Act Art. 9(2)(b)); listed in the H9 free-form exclusions with a reason, and at Elevated and High tier traced to a negative S2 task and an S5 monitoring signal. Distinct from an attack, which SEC owns.
+  aliases:
+  - reasonably foreseeable misuse
+  used_in:
+  - STD H9
+  - S2.2
+  - S7.6
+  - SEC §7.9
+  - §9.4
+  - SDD B4.4
+- term: System card
+  owner: RAI
+  section: §9 RA-11
+  definition: A one-page, plain-language summary of an AI system generated from H0, H3, H5, H8, H9, H11, H14 and S7 at each version of the set — what it does and does not do, whom it affects, tier and review outcome, evaluation results, limits, disclosure, how to contest, owner. For a high-risk system it indexes the Art. 11 / Annex IV technical documentation. Rendered from the set, never a separate source.
+  aliases: []
+  used_in:
+  - STD S7.7
+  - HS §2
+  - VCS Appendix A
+  - SDD C3.8
+- term: Traditional ML profile
+  owner: RAI
+  section: §10.2 RA-12
+  definition: 'The form in which a predictive, scoring, classification or forecasting model with no tool use and no state, whose output a person relies on, meets the Responsible AI Standard: the STD hub reused, S1 replaced by a model card, S2 by a validation report, plus a datasheet, a retraining policy and reason codes or feature attributions per output.'
+  aliases:
+  - ML profile
+  used_in:
+  - STD §1.3
+- term: Responsible AI requirements
+  owner: RAI
+  section: §6, §8–§10
+  definition: RA-01 screen; RA-02 full impact assessment (the AISIA); RA-03 fairness and bias evaluation; RA-04 data for fairness testing; RA-05 per-audience explanation; RA-06 plan and step trace; RA-07 redress route; RA-08 content-harm taxonomy; RA-09 intended use and foreseeable misuse; RA-10 monitoring; RA-11 system card and datasheets; RA-12 traditional ML profile artifacts; RA-13 automated-decision rights; RA-14 notice before use. Each with applicability by tier, evidence artifact and owner.
+  aliases:
+  - RA-01..RA-14
+  used_in:
+  - STD S7
+  - WF W3-10
+  - HS §3.1
+  - SDD A6
+- term: Automated-decision rights
+  owner: RAI
+  section: §6.7 RA-13
+  definition: 'The rights the law gives a person subject to a decision based solely on automated processing, or to a score a recipient (a firm client included) gives a determining role: to be told and given meaningful information about the logic, to an explanation, to correct data, to express a view, to review by staff who can change the decision, to contest and, in some jurisdictions, to refuse or opt out. They apply at any tier wherever an S4.2 row attaches them (GDPR Art. 22; UK GDPR Arts. 22A–22D; Quebec P-39.1 s.12.1; LGPD Art. 20; PIPL Art. 24; US state profiling rights). The RA-13 determination is recorded in S7.1 and decided for the controller by the Business Owner on the DPO''s recorded advice. Human involvement takes a decision outside these rights only where it is meaningful, and never discharges duties attached to AI-assisted decisions.'
+  aliases:
+  - RA-13
+  used_in:
+  - STD H0
+  - S7.1
+  - S7.5
+  - WF W0-16
+  - HS §3.1
+  - SDD A6
+- term: Notice before use
+  owner: RAI
+  section: §6.7 RA-14
+  definition: A written notice, separate from the Art. 50(1) interaction disclosure, given to each person whose decision a system materially influences, by the earliest time an applicable S4.2 row requires (at or before collection, or before data held for another purpose is processed; 10 business days before use; before use; before the decision), stating that AI is used and its trade name, its purpose and the decision it informs, how the output is used and the human of record's role, the personal data used, the person's rights (for California, the basis relied on and non-retaliation; in the UK, the right to complain to the firm) and a contact; includes AI-use statements in Ontario job postings and EU Art. 26(7) information to workers' representatives.
+  aliases:
+  - RA-14
+  - pre-use notice
+  used_in:
+  - STD S4.5
+  - S7.5
+  - WF W7-11
+  - HS §3.5
+  - CRISPAG §5.6.2
+  - SDD A6
+- term: Responsible AI record
+  owner: STD
+  section: H0; S7
+  definition: In H0, the prohibited-use answer, responsible AI tier and its conditions, the rights that attach at any tier, a summary of the legal-role record, the competition-screen answer, AISIA dates, current review outcome, open conditions, waivers in force and next re-review date. As the seventh spoke, S7 — owned by the AI Product Owner, approved by the Responsible-AI Lead, Appendix G in Lite form — holds S7.1 tier and impact assessment, S7.2 review record, S7.3 fairness, S7.4 explanation, S7.5 redress, S7.6 content harm and misuse, S7.7 system card and datasheets, S7.8 monitoring, waivers and re-review.
+  aliases:
+  - S7
+  used_in:
+  - RAI §11
+  - WF W1-11
+  - SEC §7.9
+  - SDD C3.8
+- term: Content marking
+  owner: STD
+  section: S1.7
+  definition: 'A field of every S1.7 schema for generated content where the firm provides the generating system, not only content that leaves the firm: the machine-readable marking that the content is AI-generated or manipulated (EU AI Act Art. 50(2)), carried by protocol, with the method named and an S2 test that the marking survives the channel; statutory exceptions and the narrow internal case recorded by Legal where relied on; where the firm only deploys a vendor''s system, the duty is the vendor''s, recorded in the VSP; and, where text is published to inform the public on matters of public interest, the S4.5 publication record of reviewer and editorial owner (Art. 50(4)). A deep fake of a real person, building, place or event also carries a visible or audible disclosure at first exposure (Art. 50(4)), and explicit and implicit labels are added where an S4.2 row requires them (for example GB 45438-2025).'
+  aliases:
+  - AI-content marking
+  used_in:
+  - RAI §7
+  - VCS Appendix A
+  - Appendix C C18
+  - SDD B4.6
+- term: Retention and deletion schedule
+  owner: STD
+  section: S4.5
+  definition: 'Per data class the product holds — inputs and prompts, outputs, agent memory, traces and audit records, evaluation datasets — and per record class, each with its own event anchor: the legal basis, the retention period with its source, the deletion method and its evidence. Personal data kept out of ledger rows behind random pseudonymous references, or held under per-subject keys; erasure destroys every key copy and derived copy, is proved by a tested procedure, and backups that still hold a key are kept beyond use and restored only with the erasure register replayed, so tamper-evident chains stay verifiable. Statutory maxima (for example for biometric identifiers) prevail over longer floors; a legal hold, scoped by Legal, suspends deletion and key destruction for the data it covers.'
+  aliases:
+  - retention schedule
+  used_in:
+  - RAI §7
+  - HS Appendix B
+  - SEC SEC-04
+  - SDD DP-07
+- term: Retirement and disposal
+  owner: STD
+  section: S6.5
+  definition: 'The record that closes a product: the retirement decision and its approver, notice to users and affected parties, credential and identity revocation (CRISP-AG §5.5), disposal or transfer of each data class per the S4.5 schedule with evidence, archive of the set, and the registry and Use-Case Register entries closed.'
+  aliases:
+  - decommissioning
+  used_in:
+  - RAI §7
+- term: Model card
+  owner: EXT
+  section: Mitchell et al., Model Cards for Model Reporting, FAT* 2019 (arXiv:1810.03993)
+  definition: A short document accompanying a trained model that reports its intended use, out-of-scope uses, evaluation results overall and across groups, and ethical considerations. In this set the ML-profile replacement for S1 (RAI §10.2).
+  aliases: []
+  used_in:
+  - RAI §9
+  - §10.2
+  - VCS Appendix A
+- term: Datasheet
+  owner: EXT
+  section: Gebru et al., Datasheets for Datasets, Commun. ACM 64(12), 2021 (arXiv:1803.09010)
+  definition: A record of a dataset's motivation, composition, collection, preprocessing and labeling, uses, distribution and maintenance. Required in this set for retrieval corpora, evaluation sets and training data at Elevated and High tier (RAI §9).
+  aliases:
+  - datasheet for datasets
+  used_in:
+  - RAI §9
+  - §10.2
+  - Annex B.6
+- term: OECD AI Principles
+  owner: EXT
+  section: OECD Recommendation of the Council on Artificial Intelligence (OECD/LEGAL/0449; adopted 22 May 2019; amended 8 Nov 2023 and 3 May 2024)
+  definition: 1.1 Inclusive growth, sustainable development and well-being; 1.2 Respect for the rule of law, human rights and democratic values, including fairness and privacy; 1.3 Transparency and explainability; 1.4 Robustness, security and safety; 1.5 Accountability.
+  aliases: []
+  used_in:
+  - RAI §2
+  - Annex A
+- term: Statement of Applicability
+  owner: EXT
+  section: ISO/IEC 42001:2023, Clause 3 (used in 6.1.3)
+  definition: The documented statement of the Annex A controls an AI management system needs, whether each is included and why (justified by the AI risk assessment and treatment), and, as the firm practice, its implementation state; in this set maintained by the AI Risk Officer and citing the RA requirement or document that carries each control (RAI §12.5).
+  aliases:
+  - SoA
+  used_in:
+  - RAI §12.5
+  - Annex A
+- term: Nonconformity
+  owner: EXT
+  section: ISO/IEC 42001:2023, Clause 3 (used in 10.2)
+  definition: Non-fulfilment of a requirement; under ISO/IEC 42001 10.2 it is corrected and its consequences dealt with, its cause evaluated, similar cases sought, corrective action taken and its effectiveness reviewed; in this set logged by the Responsible-AI Lead (RAI §12.6).
+  aliases:
+  - corrective action
+  used_in:
+  - RAI §12.6
+  - §12.2
+- term: Verbal forms
+  owner: STD
+  section: §1.6
+  definition: 'The forms of the ISO/IEC Directives, Part 2 (9th edition, 2021), clause 7, as the Standard uses them: shall / shall not — a requirement a conforming set meets; should / should not — a recommendation; may / need not — a permission; can / cannot — a possibility or capability, not a provision; must — an external constraint such as a legal obligation, not a requirement of the Standard. §2–§4 are drafted in these forms from v3.10.2; until §5 onward is redrafted, "must" and other imperative wording there that states what a conforming set contains is read as shall, and "may not" as shall not.'
+  aliases:
+  - shall / should / may
+  used_in: []
+- term: Informative clause
+  owner: STD
+  section: §1.6
+  definition: A clause, or text marked Note or Why, that explains and contains no requirements; the requirements are in the clauses it names. In the v3.10.2 draft, §0.5, §1.5 and §2 are informative.
+  aliases:
+  - informative
+  used_in:
+  - AIP §0
+- term: Implementation status
+  owner: STD
+  section: §0.5
+  definition: The informative table of which parts of the apparatus the Standard describes are running today and which exist only as text, stated in SEC §3 control states applied to the apparatus rather than to one product's controls, each row with its evidence and what closes the gap; maintained by the AI Product Owner, restated at each version, and followed by the order of work to stand the regime up.
+  aliases:
+  - implementation-status table
+  used_in:
+  - AIP §1
+  - §2
+  - §4
+- term: Interface applicability declaration
+  owner: STD
+  section: H0
+  definition: 'The H0 declaration, decided by the AI Product Owner at W0, of whether a product has a human interface (a person reads, hears or acts on something the product composes or presents) and who uses or sees it: customer-facing (any person who is not the firm''s staff uses or is reasonably likely to see it), internal (only people acting for the firm use or see it) or not applicable (no human interface; the product only writes data that another system shows under its own design). A product that communicates externally (H9) is not not applicable. Customer-facing or internal requires H6 to contain H6 Interface. The declaration does not decide whether any law, H5''s accessibility target, S4.5''s transparency notice or S1.7''s content marking applies.'
+  aliases: []
+  used_in:
+  - STD §3.2
+  - §6
+  - S6.3
+- term: H6 Interface
+  owner: STD
+  section: H6
+  definition: 'The part of H6, headed H6 Interface, that a hub contains where H0 declares an interface, approved with the hub at W1. Its contents are listed in H6 (items 1–8). It is given in full and counts toward the fifteen-page hub cap (§3.2). Its machine-readable form is specs/ui/spec.md (§6).'
+  aliases:
+  - Interface part
+  used_in:
+  - STD §3.2
+  - §6
+  - S6.3

@@ -1,0 +1,59 @@
+{
+  "levels": [
+    "low",
+    "medium",
+    "high",
+    "xhigh",
+    "max"
+  ],
+  "expected": {
+    "medium": {
+      "minutes": 20,
+      "minutes_to": 22,
+      "cost": "about $6–7",
+      "cost_usd": 7,
+      "basis": "measured twice on the interview door, 27 September and 3 October",
+      "estimated": false
+    },
+    "xhigh": {
+      "minutes": 70,
+      "cost": "about $19",
+      "cost_usd": 19,
+      "basis": "estimated from one run on the interview door, 1 October",
+      "estimated": true
+    }
+  },
+  "check": {
+    "medium": {
+      "seconds": 15,
+      "cost": "about 4 cents",
+      "basis": "measured once on the interview door, 3 October",
+      "estimated": false
+    }
+  },
+  "documents": {
+    "level": "medium",
+    "minutes": 45.5,
+    "cost_usd": 17.31,
+    "finished": false,
+    "quote": "can take about twice as long and cost $20 or more",
+    "quote_usd": 20,
+    "basis": "one measured run: 45.5 minutes and $17.31 at medium effort, which stopped before it finished; not measured at high effort"
+  },
+  "total_limit_minutes": {
+    "low": 45,
+    "medium": 60,
+    "high": 90,
+    "xhigh": 150,
+    "max": 180
+  },
+  "unknown_limit_minutes": 150,
+  "idle_limit_minutes": {
+    "low": 20,
+    "medium": 20,
+    "high": 25,
+    "xhigh": 30,
+    "max": 40
+  },
+  "unknown_idle_minutes": 30
+}

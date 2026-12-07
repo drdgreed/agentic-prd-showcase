@@ -1,0 +1,35 @@
+# Line endings. Text files stay LF in every checkout, Windows included, so a Windows clone holds the same bytes the
+# gates' patterns, the fixtures and their checksums were written against (PRD Studio on Windows). Binary files are
+# never converted. Any other text file (.gitignore, .npmrc, CODEOWNERS) is LF too.
+*       text=auto eol=lf
+*.md    text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.json  text eol=lf
+*.jsonl text eol=lf
+*.py    text eol=lf
+*.sql   text eol=lf
+*.ts    text eol=lf
+*.tsx   text eol=lf
+*.mts   text eol=lf
+*.js    text eol=lf
+*.mjs   text eol=lf
+*.svg   text eol=lf
+*.html  text eol=lf
+*.css   text eol=lf
+*.sh    text eol=lf
+*.txt   text eol=lf
+
+# CSV files keep their bytes exactly as committed: Python's csv module writes CRLF, and seven of them (the sets'
+# traceability.csv among them) are committed that way; converting them would change files in sets/ and skills/.
+*.csv   -text
+
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.icns  binary
+*.ico   binary
+*.docx  binary
+*.pdf   binary
+*.zip   binary
